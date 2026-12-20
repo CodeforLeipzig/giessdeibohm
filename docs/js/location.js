@@ -1,13 +1,9 @@
 import L from 'leaflet';
-
-const getJSON = async (url) => {
-  const response = await fetch(url);
-  return response.json();
-};
+import { fetchBinaryTrees } from './binary_trees.js';
 
 export const fillTreeLocations = async (state) => {
   if (!state.hasTreeLocs()) {
-    const geojsonData = await getJSON('geojsons/trees/alle.geojson');
+    const geojsonData = await fetchBinaryTrees('geojsons/trees/alle.bin');
     geojsonData.features.forEach((feature) => {
       const id = feature.properties['standortnr'];
       state.setTreeLoc({

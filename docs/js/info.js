@@ -78,10 +78,6 @@ export const configureInfo = (state, data) => {
     } else {
       state.setLastSelectedYearTo(state.getYearToExplicitySet());
     }
-    if (props) {
-      htmlInner += '<br /><br />';
-      htmlInner += '<a href="https://docs.google.com/spreadsheets/d/1Y3eo3r1Ie03VkmS1PpvNZsEW1zMKwDzfNg7lYSXG3Z8/edit#gid=1991371235&range=G7">Google Doc</a>';
-    }
     htmlInner += '</div>';
     this._div.innerHTML = htmlInner;
     district.setDistrictInSelectionBox(state);

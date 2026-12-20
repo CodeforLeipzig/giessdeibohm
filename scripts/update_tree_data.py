@@ -8,6 +8,7 @@ Usage:
 
 import json
 import re
+import struct
 import subprocess
 import sys
 from datetime import date
@@ -80,15 +81,59 @@ def transform_feature(f: dict) -> dict | None:
     }
 
 
-def write_geojson(path: Path, features: list[dict], name: str) -> None:
-    collection = {
-        "type": "FeatureCollection",
-        "name": name,
-        "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}},
-        "features": features,
-    }
-    path.write_text(json.dumps(collection, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"  wrote {path.name}: {len(features)} features")
+STRING_COLUMNS = ["standortnr", "strasse", "ortsteil", "baumart_wi", "baumart_de", "gattung", "dat_abgabe"]
+
+
+def write_binary(path: Path, features: list[dict]) -> None:
+    """Write a columnar binary format with string interning.
+
+    Layout (all little-endian):
+      magic "TRB1" (4 bytes)
+      count uint32
+      per string column: table_size uint32, table entries (uint16 len + utf8), count * uint32 indices
+      pflanzjahr: count * int32 (0 = null)
+      xcoord: count * float64
+      ycoord: count * float64
+    """
+    count = len(features)
+    buf = bytearray()
+    buf += b"TRB1"
+    buf += struct.pack("<I", count)
+
+    for col in STRING_COLUMNS:
+        table: list[str] = []
+        index_map: dict[str, int] = {}
+        indices = bytearray()
+        for f in features:
+            val = f["properties"].get(col)
+            s = "" if val is None else str(val)
+            idx = index_map.get(s)
+            if idx is None:
+                idx = len(table)
+                index_map[s] = idx
+                table.append(s)
+            indices += struct.pack("<I", idx)
+        buf += struct.pack("<I", len(table))
+        for s in table:
+            encoded = s.encode("utf-8")
+            buf += struct.pack("<H", len(encoded))
+            buf += encoded
+        buf += indices
+
+    pflanzjahr_buf = bytearray()
+    for f in features:
+        v = f["properties"].get("pflanzjahr")
+        pflanzjahr_buf += struct.pack("<i", int(v) if v is not None else 0)
+    buf += pflanzjahr_buf
+
+    for coord_col in ("xcoord", "ycoord"):
+        coord_buf = bytearray()
+        for f in features:
+            coord_buf += struct.pack("<d", float(f["properties"][coord_col]))
+        buf += coord_buf
+
+    path.write_bytes(buf)
+    print(f"  wrote {path.name}: {count} features, {len(buf) / 1024 / 1024:.1f} MB")
 
 
 def main() -> None:
@@ -107,12 +152,12 @@ def main() -> None:
         slug = slugify(f["properties"]["ortsteil"])
         by_district.setdefault(slug, []).append(f)
 
-    print(f"Writing alle.geojson ({len(features)} features) ...")
-    write_geojson(OUTPUT_DIR / "alle.geojson", features, today)
+    print(f"Writing alle.bin ({len(features)} features) ...")
+    write_binary(OUTPUT_DIR / "alle.bin", features)
 
     print(f"Writing {len(by_district)} district files ...")
     for slug in sorted(by_district):
-        write_geojson(OUTPUT_DIR / f"{slug}.geojson", by_district[slug], today)
+        write_binary(OUTPUT_DIR / f"{slug}.bin", by_district[slug])
 
     print("Done.")
 
