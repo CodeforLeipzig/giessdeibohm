@@ -7,16 +7,34 @@ const getJSON = async (url) => {
   return response.json();
 };
 
+const showLoading = () => {
+  document.getElementById('loading-overlay')?.classList.add('visible');
+};
+
+const hideLoading = () => {
+  document.getElementById('loading-overlay')?.classList.remove('visible');
+};
+
 export const loadData = async (state, district) => {
-  const [districtData, treeData] = await Promise.all([
-    getJSON(`geojsons/districts/${district}.geojson`),
-    fetchBinaryTrees(`geojsons/trees/${district}.bin`)
-  ]);
-  showDistrictBorderLayer(state, districtData);
-  showTreeLayer(state, treeData);
+  showLoading();
+  try {
+    const [districtData, treeData] = await Promise.all([
+      getJSON(`geojsons/districts/${district}.geojson`),
+      fetchBinaryTrees(`geojsons/trees/${district}.bin`)
+    ]);
+    showDistrictBorderLayer(state, districtData);
+    showTreeLayer(state, treeData);
+  } finally {
+    hideLoading();
+  }
 };
 
 export const loadTreeData = async (state, district) => {
-  const treeData = await fetchBinaryTrees(`geojsons/trees/${district}.bin`);
-  showTreeLayer(state, treeData);
+  showLoading();
+  try {
+    const treeData = await fetchBinaryTrees(`geojsons/trees/${district}.bin`);
+    showTreeLayer(state, treeData);
+  } finally {
+    hideLoading();
+  }
 };
