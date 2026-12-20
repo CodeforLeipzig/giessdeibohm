@@ -15,7 +15,7 @@ export const configureInfo = (state, data) => {
     return this._div;
   };
   info.update = function (id, props) {
-    let htmlInner = '<div style="width: 350px;">';
+    let htmlInner = '<div>';
     htmlInner += '<input id="shareLocation" type="button" value="Teile Standort" />';
     htmlInner += '<br /><br />';
     if (!props) {

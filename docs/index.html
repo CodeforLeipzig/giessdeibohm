@@ -2,6 +2,7 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>Giess dei Bohm</title>
 		<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 		<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
@@ -18,11 +19,9 @@
 		</script>
 	</head>
 	<body>
-		<h4>Die Gieß-Saison ist vorbei. Giess Dein Viertel meldet sich im nächsten Frühjahr mit einem überarbeiteten Auftritt wieder!</h4>
-		<h4>Bis dahin könnt ihr mit dieser interaktiven Karte die Bäume Leipzigs erkunden.</h4>
-		<p>
-			<div id="TreeMap" />
-		</p>
+		<div class="page">
+			<div id="TreeMap"></div>
+		</div>
 		<script type="module" src="js/main.js"></script>
 	</body>
 </html>

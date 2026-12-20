@@ -5,9 +5,26 @@
   background: rgba(255, 255, 255, 0.8);
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
   border-radius: 5px;
+  width: 350px;
+  max-width: calc(100vw - 60px);
+  max-height: 60vh;
+  overflow-y: auto;
 }
 
 .info h4 {
   margin: 0 0 5px;
   color: #777;
+}
+
+@media (max-width: 600px) {
+  .info {
+    width: auto;
+    max-width: calc(100vw - 60px);
+    max-height: 40vh;
+  }
+
+  .leaflet-top.leaflet-right {
+    top: auto;
+    bottom: 10px;
+  }
 }

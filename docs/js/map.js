@@ -6,6 +6,7 @@ export const create = () => {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://opendata.leipzig.de/dataset/strassenbaumkataster">Baumdaten aus dem OpenDataPortal Leipzig</a>'
   });
   baseMap.addTo(treeMap);
+  window.addEventListener('resize', () => treeMap.invalidateSize());
   return treeMap;
 };
 

@@ -1,3 +1,26 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.page-header {
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+
+.page-header h4 {
+  margin: 4px 0;
+}
+
 #TreeMap {
-  height: 800px;
+  flex: 1;
+  min-height: 0;
 }
