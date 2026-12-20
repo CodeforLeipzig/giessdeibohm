@@ -29,7 +29,7 @@ export const createCircleMarker = (state) => (feature, latlng) => {
   state.addYearTo(yearTo);
   const options = {
     radius: 8,
-    fillColor: selectedTree && selectedTree === feature.properties['standortnr'] ? 'red' : 'lightgreen',
+    fillColor: selectedTree && selectedTree === feature.properties['standortnr'] ? '#FEFF01' : 'lightgreen',
     color: 'black',
     weight: 1,
     opacity: 1,

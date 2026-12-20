@@ -14,50 +14,42 @@ export const showTreeLayer = (state, data) => {
   state.setLastTreeLayer(geoJsonLayer);
   clusterLayer.addLayer(geoJsonLayer);
   state.getTreeMap().addLayer(clusterLayer);
-  registerLayerMouseOver(state, icon, info, geoJsonLayer);
-  registerLayerMouseOut(state, icon, info, geoJsonLayer);
-  geoJsonLayer.on('click', registerLayerMouseClick(state, icon, info));
+  geoJsonLayer.eachLayer((layer) => {
+    layer.on('mouseover', () => {
+      const e = { target: layer, layer };
+      icon.changeIcon(state, e);
+      info.highlightFeature(state, e);
+    });
+    layer.on('mouseout', () => {
+      const e = { target: layer, layer };
+      icon.resetIcon(state, e);
+      info.resetHighlight(state, e);
+    });
+    layer.on('click', () => {
+      const e = { target: layer, layer };
+      const coordinates = layer.feature.geometry.coordinates;
+      if (state.getLastCoordinates() !== coordinates) {
+        const oldLayer = state.getOldLayer();
+        if (oldLayer) {
+          oldLayer.setStyle({ fillColor: 'lightgreen' });
+        }
+        layer.setStyle({ fillColor: '#FEFF01' });
+        state.setSelectedTree(layer.feature.properties['standortnr']);
+        info.highlightFeature(state, e);
+        state.setLastCoordinates(coordinates);
+        state.setOldLayer(layer);
+      } else {
+        layer.setStyle({ fillColor: 'lightgreen' });
+        state.setLastCoordinates(undefined);
+        state.setSelectedTree(undefined);
+        state.setOldLayer(undefined);
+        info.resetHighlight(state, e);
+      }
+    });
+  });
   state.getInfo().update();
   showTreeForId(geoJsonLayer, state, icon, info, district);
 };
-
-function registerLayerMouseOver(state, icon, info, geoJsonLayer) {
-  geoJsonLayer.on('mouseover', (e) => {
-    icon.changeIcon(state, e);
-    info.highlightFeature(state, e);
-  });
-}
-
-function registerLayerMouseOut(state, icon, info, geoJsonLayer) {
-  geoJsonLayer.on('mouseout', (e) => {
-    icon.resetIcon(state, e);
-    info.resetHighlight(state, e);
-  });
-}
-
-function registerLayerMouseClick(state, icon, info) {
-  return (e) => {
-    const coordinates = e.layer.feature.geometry.coordinates;
-    const layer = e.layer;
-    if (state.getLastCoordinates() !== coordinates) {
-      const oldLayer = state.getOldLayer();
-      if (oldLayer) {
-        oldLayer.setStyle({ fillColor: 'lightgreen' });
-      }
-      layer.setStyle({ fillColor: 'red' });
-      state.setSelectedTree(layer.feature.properties['standortnr']);
-      info.highlightFeature(state, e);
-      state.setLastCoordinates(coordinates);
-      state.setOldLayer(layer);
-    } else {
-      layer.setStyle({ fillColor: 'lightgreen' });
-      state.setLastCoordinates(undefined);
-      state.setSelectedTree(undefined);
-      state.setOldLayer(undefined);
-      info.resetHighlight(state, e);
-    }
-  };
-}
 
 function showTreeForId(geoJsonLayer, state, icon, info, districts) {
   if (!state.getTreeId()) return;
@@ -65,21 +57,16 @@ function showTreeForId(geoJsonLayer, state, icon, info, districts) {
   const keys = featureKeys.filter((key) => geoJsonLayer._layers[key].feature.properties['standortnr'] === state.getTreeId());
   const newFeature = keys.length > 0 ? geoJsonLayer._layers[keys[0]] : null;
   if (!newFeature) return;
-  const e = {
-    target: geoJsonLayer,
-    layer: newFeature
-  };
   const coordinates = newFeature.feature.geometry.coordinates;
   const position = [coordinates[1], coordinates[0]];
   state.getTreeMap().setView(position, 21);
-  const layer = e.layer;
   if (state.getLastCoordinates() !== coordinates) {
-    const districtKey = districts.resolveDistrictKeyByName(e.layer.feature.properties['ortsteil']);
+    const districtKey = districts.resolveDistrictKeyByName(newFeature.feature.properties['ortsteil']);
     state.setLastSelectedDistrict(districtKey);
-    state.setSelectedTree(e.layer.feature.properties['standortnr']);
-    layer.setStyle({ fillColor: 'red' });
-    info.highlightFeature(state, e);
+    state.setSelectedTree(newFeature.feature.properties['standortnr']);
+    newFeature.setStyle({ fillColor: '#FEFF01' });
+    state.getInfo().update(newFeature.feature.id, newFeature.feature.properties);
     state.setLastCoordinates(coordinates);
-    state.setOldLayer(layer);
+    state.setOldLayer(newFeature);
   }
 }
