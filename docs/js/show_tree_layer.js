@@ -23,7 +23,12 @@ export const showTreeLayer = (state, data) => {
     layer.on('mouseout', () => {
       const e = { target: layer, layer };
       icon.resetIcon(state, e);
-      info.resetHighlight(state, e);
+      const selectedLayer = state.getOldLayer();
+      if (selectedLayer) {
+        info.highlightFeature(state, { target: selectedLayer, layer: selectedLayer });
+      } else {
+        info.resetHighlight(state, e);
+      }
     });
     layer.on('click', () => {
       const e = { target: layer, layer };
