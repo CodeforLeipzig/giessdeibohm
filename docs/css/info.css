@@ -7,8 +7,7 @@
   border-radius: 5px;
   width: 350px;
   max-width: calc(100vw - 60px);
-  max-height: 60vh;
-  overflow-y: auto;
+  max-height: none;
 }
 
 .info h4 {
@@ -20,7 +19,8 @@
   .info {
     width: auto;
     max-width: calc(100vw - 60px);
-    max-height: 40vh;
+    max-height: 50vh;
+    overflow-y: auto;
   }
 
   .leaflet-top.leaflet-right {

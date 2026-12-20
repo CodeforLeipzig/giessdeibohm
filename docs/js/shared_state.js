@@ -13,6 +13,21 @@ export const state = () => {
   let yearFromExplicitySet = false;
   let lastSelectedYearTo;
   let yearToExplicitySet = false;
+  let lastSelectedGebiet;
+  let gebietExplicitySet = false;
+  let lastSelectedPatenbaumStatus;
+  let patenbaumStatusExplicitySet = false;
+  let lastSelectedBaumhoeheFrom = '';
+  let lastSelectedBaumhoeheTo = '';
+  let lastSelectedKrDurchmFrom = '';
+  let lastSelectedKrDurchmTo = '';
+  let lastSelectedStDurchmFrom = '';
+  let lastSelectedStDurchmTo = '';
+  let lastSelectedStUmfangFrom = '';
+  let lastSelectedStUmfangTo = '';
+  let lastSelectedObjectid = '';
+  let lastSelectedBaumnummer = '';
+  let lastSelectedPatenschaftsnummer = '';
   let oldLayer;
   let lastCoordinates;
   let lastTreeLayer;
@@ -24,6 +39,8 @@ export const state = () => {
   let treeSpecieses = [' '];
   let yearFroms = [' '];
   let yearTos = [' '];
+  let gebiete = [' '];
+  let patenbaumStatuses = [' '];
   let lastHoveredCoords;
   let hoveredLayer;
   let info;
@@ -42,6 +59,19 @@ export const state = () => {
     getLastSelectedTreeSpecies: () => lastSelectedTreeSpecies,
     getLastSelectedYearFrom: () => lastSelectedYearFrom,
     getLastSelectedYearTo: () => lastSelectedYearTo,
+    getLastSelectedGebiet: () => lastSelectedGebiet,
+    getLastSelectedPatenbaumStatus: () => lastSelectedPatenbaumStatus,
+    getLastSelectedBaumhoeheFrom: () => lastSelectedBaumhoeheFrom,
+    getLastSelectedBaumhoeheTo: () => lastSelectedBaumhoeheTo,
+    getLastSelectedKrDurchmFrom: () => lastSelectedKrDurchmFrom,
+    getLastSelectedKrDurchmTo: () => lastSelectedKrDurchmTo,
+    getLastSelectedStDurchmFrom: () => lastSelectedStDurchmFrom,
+    getLastSelectedStDurchmTo: () => lastSelectedStDurchmTo,
+    getLastSelectedStUmfangFrom: () => lastSelectedStUmfangFrom,
+    getLastSelectedStUmfangTo: () => lastSelectedStUmfangTo,
+    getLastSelectedObjectid: () => lastSelectedObjectid,
+    getLastSelectedBaumnummer: () => lastSelectedBaumnummer,
+    getLastSelectedPatenschaftsnummer: () => lastSelectedPatenschaftsnummer,
     getOldLayer: () => oldLayer,
     getLastCoordinates: () => lastCoordinates,
     getLastTreeLayer: () => lastTreeLayer,
@@ -56,11 +86,15 @@ export const state = () => {
     getTreeSpecieses: () => treeSpecieses.sort(),
     getYearFroms: () => yearFroms.sort(),
     getYearTos: () => yearTos.sort(),
+    getGebiete: () => gebiete.sort(),
+    getPatenbaumStatuses: () => patenbaumStatuses.sort(),
     getStreetExplicitySet: () => streetExplicitySet,
     getTreeTypeExplicitySet: () => treeTypeExplicitySet,
     getTreeSpeciesExplicitySet: () => treeSpeciesExplicitySet,
     getYearFromExplicitySet: () => yearFromExplicitySet,
     getYearToExplicitySet: () => yearToExplicitySet,
+    getGebietExplicitySet: () => gebietExplicitySet,
+    getPatenbaumStatusExplicitySet: () => patenbaumStatusExplicitySet,
     getMatchCount: () => matchCount,
     hasTreeLocs: () => treeLocs.size > 0,
     getNearestTreeLoc: (userLoc) => [...treeLocs].map(([, value]) => value).reduce((currMin, treeLoc) => {
@@ -78,6 +112,19 @@ export const state = () => {
     setLastSelectedTreeSpecies: (v) => { lastSelectedTreeSpecies = v; },
     setLastSelectedYearFrom: (v) => { lastSelectedYearFrom = v; },
     setLastSelectedYearTo: (v) => { lastSelectedYearTo = v; },
+    setLastSelectedGebiet: (v) => { lastSelectedGebiet = v; },
+    setLastSelectedPatenbaumStatus: (v) => { lastSelectedPatenbaumStatus = v; },
+    setLastSelectedBaumhoeheFrom: (v) => { lastSelectedBaumhoeheFrom = v; },
+    setLastSelectedBaumhoeheTo: (v) => { lastSelectedBaumhoeheTo = v; },
+    setLastSelectedKrDurchmFrom: (v) => { lastSelectedKrDurchmFrom = v; },
+    setLastSelectedKrDurchmTo: (v) => { lastSelectedKrDurchmTo = v; },
+    setLastSelectedStDurchmFrom: (v) => { lastSelectedStDurchmFrom = v; },
+    setLastSelectedStDurchmTo: (v) => { lastSelectedStDurchmTo = v; },
+    setLastSelectedStUmfangFrom: (v) => { lastSelectedStUmfangFrom = v; },
+    setLastSelectedStUmfangTo: (v) => { lastSelectedStUmfangTo = v; },
+    setLastSelectedObjectid: (v) => { lastSelectedObjectid = v; },
+    setLastSelectedBaumnummer: (v) => { lastSelectedBaumnummer = v; },
+    setLastSelectedPatenschaftsnummer: (v) => { lastSelectedPatenschaftsnummer = v; },
     setOldLayer: (v) => { oldLayer = v; },
     setLastCoordinates: (v) => { lastCoordinates = v; },
     setLastTreeLayer: (v) => { lastTreeLayer = v; },
@@ -97,11 +144,17 @@ export const state = () => {
     resetYearFroms: () => { yearFroms = [' ']; },
     addYearTo: (year) => { if (yearTos.indexOf(year) < 0) yearTos.push(year); },
     resetYearTos: () => { yearTos = [' ']; },
+    addGebiet: (g) => { if (gebiete.indexOf(g) < 0) gebiete.push(g); },
+    resetGebiete: () => { gebiete = [' ']; },
+    addPatenbaumStatus: (s) => { if (patenbaumStatuses.indexOf(s) < 0) patenbaumStatuses.push(s); },
+    resetPatenbaumStatuses: () => { patenbaumStatuses = [' ']; },
     setStreetExplicitySet: (v) => { streetExplicitySet = v; },
     setTreeTypeExplicitySet: (v) => { treeTypeExplicitySet = v; },
     setTreeSpeciesExplicitySet: (v) => { treeSpeciesExplicitySet = v; },
     setYearFromExplicitySet: (v) => { yearFromExplicitySet = v; },
     setYearToExplicitySet: (v) => { yearToExplicitySet = v; },
+    setGebietExplicitySet: (v) => { gebietExplicitySet = v; },
+    setPatenbaumStatusExplicitySet: (v) => { patenbaumStatusExplicitySet = v; },
     setMatchCount: (v) => { matchCount = v; },
     setTreeLoc: (treeLoc) => { treeLocs.set(treeLoc.id, treeLoc); },
     setCurrentPosition: (position) => {

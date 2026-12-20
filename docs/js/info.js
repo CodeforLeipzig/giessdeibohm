@@ -5,6 +5,15 @@ import * as treeType from './tree_type.js';
 import * as treeSpecies from './tree_species.js';
 import * as yearFrom from './year_from.js';
 import * as yearTo from './year_to.js';
+import * as gebiet from './gebiet.js';
+import * as patenbaumStatus from './patenbaum_status.js';
+import * as baumhoehe from './baumhoehe.js';
+import * as krDurchm from './kr_durchm.js';
+import * as stDurchm from './st_durchm.js';
+import * as stUmfang from './st_umfang.js';
+import * as objectid from './objectid.js';
+import * as baumnummer from './baumnummer.js';
+import * as patenschaftsnummer from './patenschaftsnummer.js';
 import * as location from './location.js';
 import { emit } from './event_bus.js';
 
@@ -38,7 +47,29 @@ const handlers = {
     yearTo.handleYearToChange(state);
     state.setYearToExplicitySet(!!state.getLastSelectedYearTo());
   },
+  gebietSelection: (state) => {
+    state.setGebietExplicitySet(true);
+    gebiet.handleGebietChange(state);
+    state.setGebietExplicitySet(!!state.getLastSelectedGebiet());
+  },
+  patenbaumStatusSelection: (state) => {
+    state.setPatenbaumStatusExplicitySet(true);
+    patenbaumStatus.handlePatenbaumStatusChange(state);
+    state.setPatenbaumStatusExplicitySet(!!state.getLastSelectedPatenbaumStatus());
+  },
 };
+
+handlers.baumhoeheFrom = (state) => baumhoehe.handleBaumhoeheChange(state);
+handlers.baumhoeheTo = (state) => baumhoehe.handleBaumhoeheChange(state);
+handlers.krDurchmFrom = (state) => krDurchm.handleKrDurchmChange(state);
+handlers.krDurchmTo = (state) => krDurchm.handleKrDurchmChange(state);
+handlers.stDurchmFrom = (state) => stDurchm.handleStDurchmChange(state);
+handlers.stDurchmTo = (state) => stDurchm.handleStDurchmChange(state);
+handlers.stUmfangFrom = (state) => stUmfang.handleStUmfangChange(state);
+handlers.stUmfangTo = (state) => stUmfang.handleStUmfangChange(state);
+handlers.objectidInput = (state) => objectid.handleObjectidChange(state);
+handlers.baumnummerInput = (state) => baumnummer.handleBaumnummerChange(state);
+handlers.patenschaftsnummerInput = (state) => patenschaftsnummer.handlePatenschaftsnummerChange(state);
 
 export const configureInfo = (state, data) => {
   const info = L.control();
@@ -63,11 +94,6 @@ export const configureInfo = (state, data) => {
     htmlInner += '<br /><br />';
     htmlInner += '<b>Ortsteil:</b> ';
     htmlInner += district.districtSelectionBox(state);
-    htmlInner += '<br /><br />';
-    htmlInner += '<b>Standortnummer:</b> ';
-    if (props) {
-      htmlInner += props['standortnr'];
-    }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Straßenname:</b> ';
     htmlInner += street.streetSelectionBox(state);
@@ -112,6 +138,68 @@ export const configureInfo = (state, data) => {
     } else {
       state.setLastSelectedYearTo(state.getYearToExplicitySet() ? state.getLastSelectedYearTo() : '');
     }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Gebiet:</b> ';
+    htmlInner += gebiet.gebietSelectionBox(state);
+    if (props) {
+      state.setLastSelectedGebiet(props['gebiet']);
+    } else if (!state.getGebietExplicitySet()) {
+      state.setLastSelectedGebiet('');
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Patenbaum-Status:</b> ';
+    htmlInner += patenbaumStatus.patenbaumStatusSelectionBox(state);
+    if (props) {
+      state.setLastSelectedPatenbaumStatus(props['status_patenbaum']);
+    } else if (!state.getPatenbaumStatusExplicitySet()) {
+      state.setLastSelectedPatenbaumStatus('');
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Baumh&ouml;he (m):</b> ';
+    htmlInner += baumhoehe.baumhoeheRangeBox(state);
+    if (props && props['baumhoehe'] != null) {
+      state.setLastSelectedBaumhoeheFrom(String(props['baumhoehe']));
+      state.setLastSelectedBaumhoeheTo(String(props['baumhoehe']));
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Kronendurchmesser (m):</b> ';
+    htmlInner += krDurchm.krDurchmRangeBox(state);
+    if (props && props['kr_durchm'] != null) {
+      state.setLastSelectedKrDurchmFrom(String(props['kr_durchm']));
+      state.setLastSelectedKrDurchmTo(String(props['kr_durchm']));
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Stammdurchmesser (cm):</b> ';
+    htmlInner += stDurchm.stDurchmRangeBox(state);
+    if (props && props['st_durchm'] != null) {
+      state.setLastSelectedStDurchmFrom(String(props['st_durchm']));
+      state.setLastSelectedStDurchmTo(String(props['st_durchm']));
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Stammumfang (cm):</b> ';
+    htmlInner += stUmfang.stUmfangRangeBox(state);
+    if (props && props['st_umfang'] != null) {
+      state.setLastSelectedStUmfangFrom(String(props['st_umfang']));
+      state.setLastSelectedStUmfangTo(String(props['st_umfang']));
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Objekt-ID:</b> ';
+    htmlInner += objectid.objectidInputBox(state);
+    if (props && props['objectid']) {
+      state.setLastSelectedObjectid(props['objectid']);
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Baumnummer:</b> ';
+    htmlInner += baumnummer.baumnummerInputBox(state);
+    if (props && props['standortnr']) {
+      state.setLastSelectedBaumnummer(props['standortnr']);
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Patenschaftsnummer:</b> ';
+    htmlInner += patenschaftsnummer.patenschaftsnummerInputBox(state);
+    if (props && props['patenschaftsnummer']) {
+      state.setLastSelectedPatenschaftsnummer(props['patenschaftsnummer']);
+    }
     htmlInner += '</div>';
     this._div.innerHTML = htmlInner;
     district.setDistrictInSelectionBox(state);
@@ -120,6 +208,15 @@ export const configureInfo = (state, data) => {
     treeSpecies.setTreeSpeciesInSelectionBox(state);
     yearFrom.setYearFromInSelectionBox(state);
     yearTo.setYearToInSelectionBox(state);
+    gebiet.setGebietInSelectionBox(state);
+    patenbaumStatus.setPatenbaumStatusInSelectionBox(state);
+    baumhoehe.setBaumhoeheInRangeBox(state);
+    krDurchm.setKrDurchmInRangeBox(state);
+    stDurchm.setStDurchmInRangeBox(state);
+    stUmfang.setStUmfangInRangeBox(state);
+    objectid.setObjectidInInputBox(state);
+    baumnummer.setBaumnummerInInputBox(state);
+    patenschaftsnummer.setPatenschaftsnummerInInputBox(state);
 
     for (const [id, handler] of Object.entries(handlers)) {
       const el = document.getElementById(id);

@@ -1,4 +1,5 @@
-const STRING_COLUMNS = ['standortnr', 'strasse', 'ortsteil', 'baumart_wi', 'baumart_de', 'gattung', 'dat_abgabe'];
+const STRING_COLUMNS = ['standortnr', 'strasse', 'ortsteil', 'baumart_wi', 'baumart_de', 'gattung', 'dat_abgabe', 'gebiet', 'status_patenbaum', 'objectid', 'patenschaftsnummer'];
+const INT_COLUMNS = ['pflanzjahr', 'baumhoehe', 'kr_durchm', 'st_durchm', 'st_umfang'];
 const textDecoder = new TextDecoder('utf-8');
 
 export const decodeBinaryTrees = (arrayBuffer) => {
@@ -6,7 +7,7 @@ export const decodeBinaryTrees = (arrayBuffer) => {
   let offset = 0;
 
   const magic = textDecoder.decode(new Uint8Array(arrayBuffer, 0, 4));
-  if (magic !== 'TRB1') throw new Error('Invalid binary tree file: bad magic');
+  if (magic !== 'TRB2') throw new Error('Invalid binary tree file: bad magic');
   offset = 4;
 
   const count = view.getUint32(offset, true);
@@ -23,22 +24,21 @@ export const decodeBinaryTrees = (arrayBuffer) => {
       table[i] = textDecoder.decode(new Uint8Array(arrayBuffer, offset, len));
       offset += len;
     }
-    const indices = new Uint32Array(count);
-    for (let i = 0; i < count; i++) {
-      indices[i] = view.getUint32(offset, true);
-      offset += 4;
-    }
     columns[col] = new Array(count);
     for (let i = 0; i < count; i++) {
-      columns[col][i] = table[indices[i]];
+      columns[col][i] = table[view.getUint32(offset, true)];
+      offset += 4;
     }
   }
 
-  const pflanzjahr = new Array(count);
-  for (let i = 0; i < count; i++) {
-    const v = view.getInt32(offset, true);
-    offset += 4;
-    pflanzjahr[i] = v === 0 ? null : v;
+  const intCols = {};
+  for (const col of INT_COLUMNS) {
+    intCols[col] = new Array(count);
+    for (let i = 0; i < count; i++) {
+      const v = view.getInt32(offset, true);
+      offset += 4;
+      intCols[col][i] = v === -1 ? null : v;
+    }
   }
 
   const xcoord = new Float64Array(count);
@@ -64,8 +64,16 @@ export const decodeBinaryTrees = (arrayBuffer) => {
         baumart_wi: columns.baumart_wi[i],
         baumart_de: columns.baumart_de[i],
         gattung: columns.gattung[i],
-        pflanzjahr: pflanzjahr[i],
+        pflanzjahr: intCols.pflanzjahr[i],
         dat_abgabe: columns.dat_abgabe[i],
+        gebiet: columns.gebiet[i],
+        status_patenbaum: columns.status_patenbaum[i],
+        objectid: columns.objectid[i],
+        patenschaftsnummer: columns.patenschaftsnummer[i],
+        baumhoehe: intCols.baumhoehe[i],
+        kr_durchm: intCols.kr_durchm[i],
+        st_durchm: intCols.st_durchm[i],
+        st_umfang: intCols.st_umfang[i],
         xcoord: xcoord[i],
         ycoord: ycoord[i],
       },

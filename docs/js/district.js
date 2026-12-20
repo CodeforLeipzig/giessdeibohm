@@ -113,9 +113,13 @@ export const handleDistrictChange = (state) => {
   state.setLastSelectedDistrict(selectedDistrict);
   if (selectedDistrict != '') {
     emit('districtChanged', selectedDistrict);
-    for (const id of ['streetSelection', 'treeTypeSelection', 'treeSpeciesSelection', 'yearFromSelection', 'yearToSelection']) {
+    for (const id of ['streetSelection', 'treeTypeSelection', 'treeSpeciesSelection', 'yearFromSelection', 'yearToSelection', 'gebietSelection', 'patenbaumStatusSelection']) {
       const sel = document.getElementById(id);
       if (sel) sel.selectedIndex = 0;
+    }
+    for (const id of ['baumhoeheFrom', 'baumhoeheTo', 'krDurchmFrom', 'krDurchmTo', 'stDurchmFrom', 'stDurchmTo', 'stUmfangFrom', 'stUmfangTo', 'objectidInput', 'baumnummerInput', 'patenschaftsnummerInput']) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
     }
   }
 };

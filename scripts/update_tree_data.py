@@ -74,6 +74,14 @@ def transform_feature(f: dict) -> dict | None:
             "gattung": props.get("gattung"),
             "pflanzjahr": props.get("pflanzjahr"),
             "dat_abgabe": props.get("fme_tstamp"),
+            "gebiet": props.get("gebiet"),
+            "status_patenbaum": props.get("status_patenbaum"),
+            "objectid": str(props.get("objectid", "")),
+            "patenschaftsnummer": props.get("patenschaftsnummer") or "",
+            "baumhoehe": props.get("baumhoehe"),
+            "kr_durchm": props.get("kr_durchm"),
+            "st_durchm": props.get("st_durchm"),
+            "st_umfang": props.get("st_umfang"),
             "xcoord": coords[0],
             "ycoord": coords[1],
         },
@@ -81,23 +89,24 @@ def transform_feature(f: dict) -> dict | None:
     }
 
 
-STRING_COLUMNS = ["standortnr", "strasse", "ortsteil", "baumart_wi", "baumart_de", "gattung", "dat_abgabe"]
+STRING_COLUMNS = ["standortnr", "strasse", "ortsteil", "baumart_wi", "baumart_de", "gattung", "dat_abgabe", "gebiet", "status_patenbaum", "objectid", "patenschaftsnummer"]
+INT_COLUMNS = ["pflanzjahr", "baumhoehe", "kr_durchm", "st_durchm", "st_umfang"]
 
 
 def write_binary(path: Path, features: list[dict]) -> None:
     """Write a columnar binary format with string interning.
 
     Layout (all little-endian):
-      magic "TRB1" (4 bytes)
+      magic "TRB2" (4 bytes)
       count uint32
       per string column: table_size uint32, table entries (uint16 len + utf8), count * uint32 indices
-      pflanzjahr: count * int32 (0 = null)
+      per int column: count * int32 (-1 = null)
       xcoord: count * float64
       ycoord: count * float64
     """
     count = len(features)
     buf = bytearray()
-    buf += b"TRB1"
+    buf += b"TRB2"
     buf += struct.pack("<I", count)
 
     for col in STRING_COLUMNS:
@@ -120,11 +129,12 @@ def write_binary(path: Path, features: list[dict]) -> None:
             buf += encoded
         buf += indices
 
-    pflanzjahr_buf = bytearray()
-    for f in features:
-        v = f["properties"].get("pflanzjahr")
-        pflanzjahr_buf += struct.pack("<i", int(v) if v is not None else 0)
-    buf += pflanzjahr_buf
+    for col in INT_COLUMNS:
+        col_buf = bytearray()
+        for f in features:
+            v = f["properties"].get(col)
+            col_buf += struct.pack("<i", int(v) if v is not None else -1)
+        buf += col_buf
 
     for coord_col in ("xcoord", "ycoord"):
         coord_buf = bytearray()
