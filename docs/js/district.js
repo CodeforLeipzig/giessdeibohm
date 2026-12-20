@@ -64,6 +64,8 @@ const districtDict = {
   'zentrum-west': 'Zentrum-West',
   'alle': 'Alle',
 };
+import { emit } from './event_bus.js';
+
 const districts = Object.keys(districtDict);
 
 export const allDistricts = districts;
@@ -106,49 +108,16 @@ export const setDistrictInSelectionBox = (state) => {
   }
 };
 
-export const handleDistrictChange = (doc, data, state) => {
-  const selectionBox = doc.getElementById('districtSelection');
-  if (selectionBox && selectionBox.selectedIndex != -1) {
-    const selectedDistrict = selectionBox.options[selectionBox.selectedIndex].attributes['id'].value;
-    state.setLastSelectedDistrict(selectedDistrict);
-    if (selectedDistrict != '') {
-      if (!state.isShareLocation()) {
-        state.setCurrentPosition(undefined);
-      } else {
-        state.setShareLocation(false);
-      }
-      state.setLastCoordinates(undefined);
-      state.setSelectedTree(undefined);
-      state.setOldLayer(undefined);
-      state.getLastTreeLayer().clearLayers();
-      state.getTreeMap().removeLayer(state.getLastClusterLayer());
-      state.getTreeMap().removeLayer(state.getLastDistrictLayer());
-      state.resetStreets();
-      state.resetTreeTypes();
-      state.resetTreeSpecieses();
-      state.resetYearFroms();
-      state.resetYearTos();
-      state.setStreetExplicitySet(false);
-      state.setTreeTypeExplicitySet(false);
-      state.setTreeSpeciesExplicitySet(false);
-      state.setYearFromExplicitySet(false);
-      state.setYearToExplicitySet(false);
-      state.setLastSelectedStreet(0);
-      state.setLastSelectedTreeType(0);
-      state.setLastSelectedTreeSpecies(0);
-      state.setLastSelectedYearFrom(0);
-      state.setLastSelectedYearTo(0);
-      data.loadData(state, selectedDistrict);
-      const streetSel = doc.getElementById('streetSelection');
-      if (streetSel) streetSel.selectedIndex = 0;
-      const treeTypeSel = doc.getElementById('treeTypeSelection');
-      if (treeTypeSel) treeTypeSel.selectedIndex = 0;
-      const treeSpeciesSel = doc.getElementById('treeSpeciesSelection');
-      if (treeSpeciesSel) treeSpeciesSel.selectedIndex = 0;
-      const yearFromSel = doc.getElementById('yearFromSelection');
-      if (yearFromSel) yearFromSel.selectedIndex = 0;
-      const yearToSel = doc.getElementById('yearToSelection');
-      if (yearToSel) yearToSel.selectedIndex = 0;
+export const handleDistrictChange = (state) => {
+  const selectionBox = document.getElementById('districtSelection');
+  if (!selectionBox || selectionBox.selectedIndex == -1) return;
+  const selectedDistrict = selectionBox.options[selectionBox.selectedIndex].attributes['id'].value;
+  state.setLastSelectedDistrict(selectedDistrict);
+  if (selectedDistrict != '') {
+    emit('districtChanged', selectedDistrict);
+    for (const id of ['streetSelection', 'treeTypeSelection', 'treeSpeciesSelection', 'yearFromSelection', 'yearToSelection']) {
+      const sel = document.getElementById(id);
+      if (sel) sel.selectedIndex = 0;
     }
   }
 };

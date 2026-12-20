@@ -1,3 +1,5 @@
+import { emit } from './event_bus.js';
+
 export const streetSelectionBox = (state) => {
   let htmlCode = '<select id="streetSelection">';
   for (const index in state.getStreets()) {
@@ -8,17 +10,6 @@ export const streetSelectionBox = (state) => {
   }
   htmlCode += '</select>';
   return htmlCode;
-};
-
-export const selectedStreet = () => {
-  const selectionBox = document.getElementById('streetSelection');
-  if (selectionBox && selectionBox.selectedIndex != -1) {
-    const option = selectionBox.options[selectionBox.selectedIndex];
-    if (option) {
-      return option.attributes['id'].value;
-    }
-  }
-  return '';
 };
 
 export const setStreetInSelectionBox = (state) => {
@@ -34,21 +25,14 @@ export const setStreetInSelectionBox = (state) => {
   }
 };
 
-export const handleStreetChange = (doc, data, state) => {
-  const streetSelectionBox = doc.getElementById('streetSelection');
-  const districtSelectionBox = doc.getElementById('districtSelection');
-  if (streetSelectionBox && streetSelectionBox.selectedIndex != -1 &&
-    districtSelectionBox && districtSelectionBox.selectedIndex != -1) {
-    const selectedStreet = streetSelectionBox.options[streetSelectionBox.selectedIndex].attributes['id'].value;
-    const selectedDistrict = districtSelectionBox.options[districtSelectionBox.selectedIndex].attributes['id'].value;
-    state.setLastSelectedStreet(selectedStreet);
-    if (selectedStreet != '' && selectedDistrict != '') {
-      state.setLastCoordinates(undefined);
-      state.setSelectedTree(undefined);
-      state.setOldLayer(undefined);
-      state.getLastTreeLayer().clearLayers();
-      state.getTreeMap().removeLayer(state.getLastClusterLayer());
-      data.loadTreeData(state, selectedDistrict);
-    }
+export const handleStreetChange = (state) => {
+  const streetBox = document.getElementById('streetSelection');
+  const districtBox = document.getElementById('districtSelection');
+  if (!streetBox || streetBox.selectedIndex == -1 || !districtBox || districtBox.selectedIndex == -1) return;
+  const selectedStreet = streetBox.options[streetBox.selectedIndex].attributes['id'].value;
+  const selectedDistrict = districtBox.options[districtBox.selectedIndex].attributes['id'].value;
+  state.setLastSelectedStreet(selectedStreet);
+  if (selectedStreet != '' && selectedDistrict != '') {
+    emit('treeFilterChanged', selectedDistrict);
   }
 };

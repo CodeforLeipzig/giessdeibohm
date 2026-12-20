@@ -1,3 +1,5 @@
+import { emit } from './event_bus.js';
+
 export const treeSpeciesSelectionBox = (state) => {
   let htmlCode = '<select id="treeSpeciesSelection">';
   for (const index in state.getTreeSpecieses()) {
@@ -8,17 +10,6 @@ export const treeSpeciesSelectionBox = (state) => {
   }
   htmlCode += '</select>';
   return htmlCode;
-};
-
-export const selectedTreeSpecies = () => {
-  const selectionBox = document.getElementById('treeSpeciesSelection');
-  if (selectionBox && selectionBox.selectedIndex != -1) {
-    const option = selectionBox.options[selectionBox.selectedIndex];
-    if (option) {
-      return option.attributes['id'].value;
-    }
-  }
-  return '';
 };
 
 export const setTreeSpeciesInSelectionBox = (state) => {
@@ -34,21 +25,14 @@ export const setTreeSpeciesInSelectionBox = (state) => {
   }
 };
 
-export const handleTreeSpeciesChange = (doc, data, state) => {
-  const treeSpeciesSelectionBox = doc.getElementById('treeSpeciesSelection');
-  const districtSelectionBox = doc.getElementById('districtSelection');
-  if (treeSpeciesSelectionBox && treeSpeciesSelectionBox.selectedIndex != -1 &&
-    districtSelectionBox && districtSelectionBox.selectedIndex != -1) {
-    const selectedTreeSpecies = treeSpeciesSelectionBox.options[treeSpeciesSelectionBox.selectedIndex].attributes['id'].value;
-    const selectedDistrict = districtSelectionBox.options[districtSelectionBox.selectedIndex].attributes['id'].value;
-    state.setLastSelectedTreeSpecies(selectedTreeSpecies);
-    if (selectedTreeSpecies != '' && selectedDistrict != '') {
-      state.setLastCoordinates(undefined);
-      state.setSelectedTree(undefined);
-      state.setOldLayer(undefined);
-      state.getLastTreeLayer().clearLayers();
-      state.getTreeMap().removeLayer(state.getLastClusterLayer());
-      data.loadTreeData(state, selectedDistrict);
-    }
+export const handleTreeSpeciesChange = (state) => {
+  const treeSpeciesBox = document.getElementById('treeSpeciesSelection');
+  const districtBox = document.getElementById('districtSelection');
+  if (!treeSpeciesBox || treeSpeciesBox.selectedIndex == -1 || !districtBox || districtBox.selectedIndex == -1) return;
+  const selectedTreeSpecies = treeSpeciesBox.options[treeSpeciesBox.selectedIndex].attributes['id'].value;
+  const selectedDistrict = districtBox.options[districtBox.selectedIndex].attributes['id'].value;
+  state.setLastSelectedTreeSpecies(selectedTreeSpecies);
+  if (selectedTreeSpecies != '' && selectedDistrict != '') {
+    emit('treeFilterChanged', selectedDistrict);
   }
 };

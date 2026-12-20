@@ -7,6 +7,38 @@ import * as yearFrom from './year_from.js';
 import * as yearTo from './year_to.js';
 import * as location from './location.js';
 
+const handlers = {
+  districtSelection: (state) => {
+    district.handleDistrictChange(state);
+    state.getInfo().update();
+  },
+  streetSelection: (state) => {
+    state.setStreetExplicitySet(true);
+    street.handleStreetChange(state);
+    state.setStreetExplicitySet(state.getLastSelectedStreet() != 0);
+  },
+  treeTypeSelection: (state) => {
+    state.setTreeTypeExplicitySet(true);
+    treeType.handleTreeTypeChange(state);
+    state.setTreeTypeExplicitySet(state.getLastSelectedTreeType() != 0);
+  },
+  treeSpeciesSelection: (state) => {
+    state.setTreeSpeciesExplicitySet(true);
+    treeSpecies.handleTreeSpeciesChange(state);
+    state.setTreeSpeciesExplicitySet(state.getLastSelectedTreeSpecies() != 0);
+  },
+  yearFromSelection: (state) => {
+    state.setYearFromExplicitySet(true);
+    yearFrom.handleYearFromChange(state);
+    state.setYearFromExplicitySet(state.getLastSelectedYearFrom());
+  },
+  yearToSelection: (state) => {
+    state.setYearToExplicitySet(true);
+    yearTo.handleYearToChange(state);
+    state.setYearToExplicitySet(state.getLastSelectedYearTo());
+  },
+};
+
 export const configureInfo = (state, data) => {
   const info = L.control();
   info.onAdd = function () {
@@ -87,53 +119,13 @@ export const configureInfo = (state, data) => {
     yearFrom.setYearFromInSelectionBox(state);
     yearTo.setYearToInSelectionBox(state);
 
-    const districtSel = document.getElementById('districtSelection');
-    if (districtSel) {
-      districtSel.addEventListener('change', () => {
-        district.handleDistrictChange(document, data, state);
-        state.getInfo().update();
-      });
+    for (const [id, handler] of Object.entries(handlers)) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', () => handler(state));
+      }
     }
-    const streetSel = document.getElementById('streetSelection');
-    if (streetSel) {
-      streetSel.addEventListener('change', () => {
-        state.setStreetExplicitySet(true);
-        street.handleStreetChange(document, data, state);
-        state.setStreetExplicitySet(state.getLastSelectedStreet() != 0);
-      });
-    }
-    const treeTypeSel = document.getElementById('treeTypeSelection');
-    if (treeTypeSel) {
-      treeTypeSel.addEventListener('change', () => {
-        state.setTreeTypeExplicitySet(true);
-        treeType.handleTreeTypeChange(document, data, state);
-        state.setTreeTypeExplicitySet(state.getLastSelectedTreeType() != 0);
-      });
-    }
-    const treeSpeciesSel = document.getElementById('treeSpeciesSelection');
-    if (treeSpeciesSel) {
-      treeSpeciesSel.addEventListener('change', () => {
-        state.setTreeSpeciesExplicitySet(true);
-        treeSpecies.handleTreeSpeciesChange(document, data, state);
-        state.setTreeSpeciesExplicitySet(state.getLastSelectedTreeSpecies() != 0);
-      });
-    }
-    const yearFromSel = document.getElementById('yearFromSelection');
-    if (yearFromSel) {
-      yearFromSel.addEventListener('change', () => {
-        state.setYearFromExplicitySet(true);
-        yearFrom.handleYearFromChange(document, data, state);
-        state.setYearFromExplicitySet(state.getLastSelectedYearFrom());
-      });
-    }
-    const yearToSel = document.getElementById('yearToSelection');
-    if (yearToSel) {
-      yearToSel.addEventListener('change', () => {
-        state.setYearToExplicitySet(true);
-        yearTo.handleYearToChange(document, data, state);
-        state.setYearToExplicitySet(state.getLastSelectedYearTo());
-      });
-    }
+
     const shareBtn = document.getElementById('shareLocation');
     if (shareBtn) {
       shareBtn.addEventListener('click', () => {
@@ -142,7 +134,7 @@ export const configureInfo = (state, data) => {
             state.setShareLocation(true);
             location.fillTreeLocations(state).then(() => {
               state.setCurrentPosition(position);
-              location.setNearestDistrict(state, data);
+              location.setNearestDistrict(state);
             });
           });
         }

@@ -1,3 +1,5 @@
+import { emit } from './event_bus.js';
+
 export const treeTypeSelectionBox = (state) => {
   let htmlCode = '<select id="treeTypeSelection">';
   for (const index in state.getTreeTypes()) {
@@ -8,17 +10,6 @@ export const treeTypeSelectionBox = (state) => {
   }
   htmlCode += '</select>';
   return htmlCode;
-};
-
-export const selectedTreeType = () => {
-  const selectionBox = document.getElementById('treeTypeSelection');
-  if (selectionBox && selectionBox.selectedIndex != -1) {
-    const option = selectionBox.options[selectionBox.selectedIndex];
-    if (option) {
-      return option.attributes['id'].value;
-    }
-  }
-  return '';
 };
 
 export const setTreeTypeInSelectionBox = (state) => {
@@ -34,21 +25,14 @@ export const setTreeTypeInSelectionBox = (state) => {
   }
 };
 
-export const handleTreeTypeChange = (doc, data, state) => {
-  const treeTypeSelectionBox = doc.getElementById('treeTypeSelection');
-  const districtSelectionBox = doc.getElementById('districtSelection');
-  if (treeTypeSelectionBox && treeTypeSelectionBox.selectedIndex != -1 &&
-    districtSelectionBox && districtSelectionBox.selectedIndex != -1) {
-    const selectedTreeType = treeTypeSelectionBox.options[treeTypeSelectionBox.selectedIndex].attributes['id'].value;
-    const selectedDistrict = districtSelectionBox.options[districtSelectionBox.selectedIndex].attributes['id'].value;
-    state.setLastSelectedTreeType(selectedTreeType);
-    if (selectedTreeType != '' && selectedDistrict != '') {
-      state.setLastCoordinates(undefined);
-      state.setSelectedTree(undefined);
-      state.setOldLayer(undefined);
-      state.getLastTreeLayer().clearLayers();
-      state.getTreeMap().removeLayer(state.getLastClusterLayer());
-      data.loadTreeData(state, selectedDistrict);
-    }
+export const handleTreeTypeChange = (state) => {
+  const treeTypeBox = document.getElementById('treeTypeSelection');
+  const districtBox = document.getElementById('districtSelection');
+  if (!treeTypeBox || treeTypeBox.selectedIndex == -1 || !districtBox || districtBox.selectedIndex == -1) return;
+  const selectedTreeType = treeTypeBox.options[treeTypeBox.selectedIndex].attributes['id'].value;
+  const selectedDistrict = districtBox.options[districtBox.selectedIndex].attributes['id'].value;
+  state.setLastSelectedTreeType(selectedTreeType);
+  if (selectedTreeType != '' && selectedDistrict != '') {
+    emit('treeFilterChanged', selectedDistrict);
   }
 };

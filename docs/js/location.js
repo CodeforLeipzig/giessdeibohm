@@ -16,7 +16,7 @@ export const fillTreeLocations = async (state) => {
   }
 };
 
-export const setNearestDistrict = (state, data) => {
+export const setNearestDistrict = (state) => {
   const latLng = state.getCurrentPosition();
   if (latLng) {
     const tree = state.getNearestTreeLoc(latLng);
