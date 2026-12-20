@@ -30,6 +30,13 @@ export const state = () => {
   let lastSelectedPatenschaftsnummer = '';
   let lastSelectedGattungDe = '';
   let gattungDeExplicitySet = false;
+  let baumhoeheExplicitySet = false;
+  let krDurchmExplicitySet = false;
+  let stDurchmExplicitySet = false;
+  let stUmfangExplicitySet = false;
+  let objectidExplicitySet = false;
+  let baumnummerExplicitySet = false;
+  let patenschaftsnummerExplicitySet = false;
   let oldLayer;
   let lastCoordinates;
   let lastTreeLayer;
@@ -76,6 +83,13 @@ export const state = () => {
     getLastSelectedPatenschaftsnummer: () => lastSelectedPatenschaftsnummer,
     getLastSelectedGattungDe: () => lastSelectedGattungDe,
     getGattungDeExplicitySet: () => gattungDeExplicitySet,
+    getBaumhoeheExplicitySet: () => baumhoeheExplicitySet,
+    getKrDurchmExplicitySet: () => krDurchmExplicitySet,
+    getStDurchmExplicitySet: () => stDurchmExplicitySet,
+    getStUmfangExplicitySet: () => stUmfangExplicitySet,
+    getObjectidExplicitySet: () => objectidExplicitySet,
+    getBaumnummerExplicitySet: () => baumnummerExplicitySet,
+    getPatenschaftsnummerExplicitySet: () => patenschaftsnummerExplicitySet,
     getOldLayer: () => oldLayer,
     getLastCoordinates: () => lastCoordinates,
     getLastTreeLayer: () => lastTreeLayer,
@@ -131,6 +145,13 @@ export const state = () => {
     setLastSelectedPatenschaftsnummer: (v) => { lastSelectedPatenschaftsnummer = v; },
     setLastSelectedGattungDe: (v) => { lastSelectedGattungDe = v; },
     setGattungDeExplicitySet: (v) => { gattungDeExplicitySet = v; },
+    setBaumhoeheExplicitySet: (v) => { baumhoeheExplicitySet = v; },
+    setKrDurchmExplicitySet: (v) => { krDurchmExplicitySet = v; },
+    setStDurchmExplicitySet: (v) => { stDurchmExplicitySet = v; },
+    setStUmfangExplicitySet: (v) => { stUmfangExplicitySet = v; },
+    setObjectidExplicitySet: (v) => { objectidExplicitySet = v; },
+    setBaumnummerExplicitySet: (v) => { baumnummerExplicitySet = v; },
+    setPatenschaftsnummerExplicitySet: (v) => { patenschaftsnummerExplicitySet = v; },
     setOldLayer: (v) => { oldLayer = v; },
     setLastCoordinates: (v) => { lastCoordinates = v; },
     setLastTreeLayer: (v) => { lastTreeLayer = v; },

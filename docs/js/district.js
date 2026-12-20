@@ -1,3 +1,6 @@
+import { emit } from './event_bus.js';
+import { autoSelectSingleOption } from './select_util.js';
+
 const districtDict = {
   'althen-kleinpoesna': 'Althen-Kleinpösna',
   'altlindenau': 'Altlindenau',
@@ -64,8 +67,6 @@ const districtDict = {
   'zentrum-west': 'Zentrum-West',
   'alle': 'Alle',
 };
-import { emit } from './event_bus.js';
-import { autoSelectSingleOption } from './select_util.js';
 
 const districts = Object.keys(districtDict);
 

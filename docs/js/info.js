@@ -75,17 +75,19 @@ const handlers = {
   },
 };
 
-handlers.baumhoeheFrom = (state) => baumhoehe.handleBaumhoeheChange(state);
-handlers.baumhoeheTo = (state) => baumhoehe.handleBaumhoeheChange(state);
-handlers.krDurchmFrom = (state) => krDurchm.handleKrDurchmChange(state);
-handlers.krDurchmTo = (state) => krDurchm.handleKrDurchmChange(state);
-handlers.stDurchmFrom = (state) => stDurchm.handleStDurchmChange(state);
-handlers.stDurchmTo = (state) => stDurchm.handleStDurchmChange(state);
-handlers.stUmfangFrom = (state) => stUmfang.handleStUmfangChange(state);
-handlers.stUmfangTo = (state) => stUmfang.handleStUmfangChange(state);
-handlers.objectidInput = (state) => objectid.handleObjectidChange(state);
-handlers.baumnummerInput = (state) => baumnummer.handleBaumnummerChange(state);
-handlers.patenschaftsnummerInput = (state) => patenschaftsnummer.handlePatenschaftsnummerChange(state);
+const setExplicit = (state, flag, val) => state[flag](!!val);
+
+handlers.baumhoeheFrom = (state) => { baumhoehe.handleBaumhoeheChange(state); setExplicit(state, 'setBaumhoeheExplicitySet', state.getLastSelectedBaumhoeheFrom() || state.getLastSelectedBaumhoeheTo()); };
+handlers.baumhoeheTo = (state) => { baumhoehe.handleBaumhoeheChange(state); setExplicit(state, 'setBaumhoeheExplicitySet', state.getLastSelectedBaumhoeheFrom() || state.getLastSelectedBaumhoeheTo()); };
+handlers.krDurchmFrom = (state) => { krDurchm.handleKrDurchmChange(state); setExplicit(state, 'setKrDurchmExplicitySet', state.getLastSelectedKrDurchmFrom() || state.getLastSelectedKrDurchmTo()); };
+handlers.krDurchmTo = (state) => { krDurchm.handleKrDurchmChange(state); setExplicit(state, 'setKrDurchmExplicitySet', state.getLastSelectedKrDurchmFrom() || state.getLastSelectedKrDurchmTo()); };
+handlers.stDurchmFrom = (state) => { stDurchm.handleStDurchmChange(state); setExplicit(state, 'setStDurchmExplicitySet', state.getLastSelectedStDurchmFrom() || state.getLastSelectedStDurchmTo()); };
+handlers.stDurchmTo = (state) => { stDurchm.handleStDurchmChange(state); setExplicit(state, 'setStDurchmExplicitySet', state.getLastSelectedStDurchmFrom() || state.getLastSelectedStDurchmTo()); };
+handlers.stUmfangFrom = (state) => { stUmfang.handleStUmfangChange(state); setExplicit(state, 'setStUmfangExplicitySet', state.getLastSelectedStUmfangFrom() || state.getLastSelectedStUmfangTo()); };
+handlers.stUmfangTo = (state) => { stUmfang.handleStUmfangChange(state); setExplicit(state, 'setStUmfangExplicitySet', state.getLastSelectedStUmfangFrom() || state.getLastSelectedStUmfangTo()); };
+handlers.objectidInput = (state) => { objectid.handleObjectidChange(state); setExplicit(state, 'setObjectidExplicitySet', state.getLastSelectedObjectid()); };
+handlers.baumnummerInput = (state) => { baumnummer.handleBaumnummerChange(state); setExplicit(state, 'setBaumnummerExplicitySet', state.getLastSelectedBaumnummer()); };
+handlers.patenschaftsnummerInput = (state) => { patenschaftsnummer.handlePatenschaftsnummerChange(state); setExplicit(state, 'setPatenschaftsnummerExplicitySet', state.getLastSelectedPatenschaftsnummer()); };
 
 export const configureInfo = (state, data) => {
   const info = L.control();
@@ -185,7 +187,7 @@ export const configureInfo = (state, data) => {
     if (props && props['baumhoehe'] != null) {
       state.setLastSelectedBaumhoeheFrom(String(props['baumhoehe']));
       state.setLastSelectedBaumhoeheTo(String(props['baumhoehe']));
-    } else if (!props) {
+    } else if (!props && !state.getBaumhoeheExplicitySet()) {
       state.setLastSelectedBaumhoeheFrom('');
       state.setLastSelectedBaumhoeheTo('');
     }
@@ -195,7 +197,7 @@ export const configureInfo = (state, data) => {
     if (props && props['kr_durchm'] != null) {
       state.setLastSelectedKrDurchmFrom(String(props['kr_durchm']));
       state.setLastSelectedKrDurchmTo(String(props['kr_durchm']));
-    } else if (!props) {
+    } else if (!props && !state.getKrDurchmExplicitySet()) {
       state.setLastSelectedKrDurchmFrom('');
       state.setLastSelectedKrDurchmTo('');
     }
@@ -205,7 +207,7 @@ export const configureInfo = (state, data) => {
     if (props && props['st_durchm'] != null) {
       state.setLastSelectedStDurchmFrom(String(props['st_durchm']));
       state.setLastSelectedStDurchmTo(String(props['st_durchm']));
-    } else if (!props) {
+    } else if (!props && !state.getStDurchmExplicitySet()) {
       state.setLastSelectedStDurchmFrom('');
       state.setLastSelectedStDurchmTo('');
     }
@@ -215,7 +217,7 @@ export const configureInfo = (state, data) => {
     if (props && props['st_umfang'] != null) {
       state.setLastSelectedStUmfangFrom(String(props['st_umfang']));
       state.setLastSelectedStUmfangTo(String(props['st_umfang']));
-    } else if (!props) {
+    } else if (!props && !state.getStUmfangExplicitySet()) {
       state.setLastSelectedStUmfangFrom('');
       state.setLastSelectedStUmfangTo('');
     }
@@ -224,7 +226,7 @@ export const configureInfo = (state, data) => {
     htmlInner += objectid.objectidInputBox(state);
     if (props && props['objectid']) {
       state.setLastSelectedObjectid(props['objectid']);
-    } else if (!props) {
+    } else if (!props && !state.getObjectidExplicitySet()) {
       state.setLastSelectedObjectid('');
     }
     htmlInner += '<br /><br />';
@@ -232,7 +234,7 @@ export const configureInfo = (state, data) => {
     htmlInner += baumnummer.baumnummerInputBox(state);
     if (props && props['standortnr']) {
       state.setLastSelectedBaumnummer(props['standortnr']);
-    } else if (!props) {
+    } else if (!props && !state.getBaumnummerExplicitySet()) {
       state.setLastSelectedBaumnummer('');
     }
     htmlInner += '<br /><br />';
@@ -240,7 +242,7 @@ export const configureInfo = (state, data) => {
     htmlInner += patenschaftsnummer.patenschaftsnummerInputBox(state);
     if (props && props['patenschaftsnummer']) {
       state.setLastSelectedPatenschaftsnummer(props['patenschaftsnummer']);
-    } else if (!props) {
+    } else if (!props && !state.getPatenschaftsnummerExplicitySet()) {
       state.setLastSelectedPatenschaftsnummer('');
     }
     htmlInner += '</div>';

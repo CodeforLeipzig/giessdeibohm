@@ -44,6 +44,13 @@ export const initFilterHandler = (state, data) => {
     state.setGebietExplicitySet(false);
     state.setPatenbaumStatusExplicitySet(false);
     state.setGattungDeExplicitySet(false);
+    state.setBaumhoeheExplicitySet(false);
+    state.setKrDurchmExplicitySet(false);
+    state.setStDurchmExplicitySet(false);
+    state.setStUmfangExplicitySet(false);
+    state.setObjectidExplicitySet(false);
+    state.setBaumnummerExplicitySet(false);
+    state.setPatenschaftsnummerExplicitySet(false);
     state.setLastSelectedStreet('');
     state.setLastSelectedTreeType('');
     state.setLastSelectedTreeSpecies('');
@@ -94,6 +101,13 @@ export const initFilterHandler = (state, data) => {
     state.setGebietExplicitySet(false);
     state.setPatenbaumStatusExplicitySet(false);
     state.setGattungDeExplicitySet(false);
+    state.setBaumhoeheExplicitySet(false);
+    state.setKrDurchmExplicitySet(false);
+    state.setStDurchmExplicitySet(false);
+    state.setStUmfangExplicitySet(false);
+    state.setObjectidExplicitySet(false);
+    state.setBaumnummerExplicitySet(false);
+    state.setPatenschaftsnummerExplicitySet(false);
     state.resetStreets();
     state.resetTreeTypes();
     state.resetTreeSpecieses();
