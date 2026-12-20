@@ -65,6 +65,7 @@ const districtDict = {
   'alle': 'Alle',
 };
 import { emit } from './event_bus.js';
+import { autoSelectSingleOption } from './select_util.js';
 
 const districts = Object.keys(districtDict);
 
@@ -95,15 +96,7 @@ export const selectedDistrict = () => {
 };
 
 export const setDistrictInSelectionBox = (state) => {
-  const selectionBox = document.getElementById('districtSelection');
-  if (selectionBox) {
-    for (let i = 0; i < selectionBox.options.length; i++) {
-      if (selectionBox.options[i].value == state.getLastSelectedDistrict()) {
-        selectionBox.selectedIndex = i;
-        break;
-      }
-    }
-  }
+  autoSelectSingleOption(document.getElementById('districtSelection'), state.getLastSelectedDistrict());
 };
 
 export const handleDistrictChange = (state) => {

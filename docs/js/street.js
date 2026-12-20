@@ -1,4 +1,5 @@
 import { emit } from './event_bus.js';
+import { autoSelectSingleOption } from './select_util.js';
 
 export const streetSelectionBox = (state) => {
   let htmlCode = '<select id="streetSelection">';
@@ -14,16 +15,7 @@ export const streetSelectionBox = (state) => {
 };
 
 export const setStreetInSelectionBox = (state) => {
-  const sel = document.getElementById('streetSelection');
-  if (sel) {
-    const val = state.getLastSelectedStreet();
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === (val || '')) {
-        sel.selectedIndex = i;
-        break;
-      }
-    }
-  }
+  autoSelectSingleOption(document.getElementById('streetSelection'), state.getLastSelectedStreet());
 };
 
 export const handleStreetChange = (state) => {

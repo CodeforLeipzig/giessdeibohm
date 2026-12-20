@@ -1,4 +1,5 @@
 import { emit } from './event_bus.js';
+import { autoSelectSingleOption } from './select_util.js';
 
 export const gebietSelectionBox = (state) => {
   let htmlCode = '<select id="gebietSelection">';
@@ -14,16 +15,7 @@ export const gebietSelectionBox = (state) => {
 };
 
 export const setGebietInSelectionBox = (state) => {
-  const sel = document.getElementById('gebietSelection');
-  if (sel) {
-    const val = state.getLastSelectedGebiet();
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === (val || '')) {
-        sel.selectedIndex = i;
-        break;
-      }
-    }
-  }
+  autoSelectSingleOption(document.getElementById('gebietSelection'), state.getLastSelectedGebiet());
 };
 
 export const handleGebietChange = (state) => {

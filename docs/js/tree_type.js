@@ -1,4 +1,5 @@
 import { emit } from './event_bus.js';
+import { autoSelectSingleOption } from './select_util.js';
 
 export const treeTypeSelectionBox = (state) => {
   let htmlCode = '<select id="treeTypeSelection">';
@@ -14,16 +15,7 @@ export const treeTypeSelectionBox = (state) => {
 };
 
 export const setTreeTypeInSelectionBox = (state) => {
-  const sel = document.getElementById('treeTypeSelection');
-  if (sel) {
-    const val = state.getLastSelectedTreeType();
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === (val || '')) {
-        sel.selectedIndex = i;
-        break;
-      }
-    }
-  }
+  autoSelectSingleOption(document.getElementById('treeTypeSelection'), state.getLastSelectedTreeType());
 };
 
 export const handleTreeTypeChange = (state) => {

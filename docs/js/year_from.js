@@ -1,4 +1,5 @@
 import { emit, on } from './event_bus.js';
+import { autoSelectSingleOption } from './select_util.js';
 
 export const yearFromSelectionBox = (state) => {
   let htmlCode = '<select id="yearFromSelection">';
@@ -14,16 +15,7 @@ export const yearFromSelectionBox = (state) => {
 };
 
 export const setYearFromInSelectionBox = (state) => {
-  const sel = document.getElementById('yearFromSelection');
-  if (sel) {
-    const val = state.getLastSelectedYearFrom();
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === String(val || '')) {
-        sel.selectedIndex = i;
-        break;
-      }
-    }
-  }
+  autoSelectSingleOption(document.getElementById('yearFromSelection'), state.getLastSelectedYearFrom());
 };
 
 export const handleYearFromChange = (state) => {

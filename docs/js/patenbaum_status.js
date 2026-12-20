@@ -1,4 +1,5 @@
 import { emit } from './event_bus.js';
+import { autoSelectSingleOption } from './select_util.js';
 
 export const patenbaumStatusSelectionBox = (state) => {
   let htmlCode = '<select id="patenbaumStatusSelection">';
@@ -14,16 +15,7 @@ export const patenbaumStatusSelectionBox = (state) => {
 };
 
 export const setPatenbaumStatusInSelectionBox = (state) => {
-  const sel = document.getElementById('patenbaumStatusSelection');
-  if (sel) {
-    const val = state.getLastSelectedPatenbaumStatus();
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === (val || '')) {
-        sel.selectedIndex = i;
-        break;
-      }
-    }
-  }
+  autoSelectSingleOption(document.getElementById('patenbaumStatusSelection'), state.getLastSelectedPatenbaumStatus());
 };
 
 export const handlePatenbaumStatusChange = (state) => {

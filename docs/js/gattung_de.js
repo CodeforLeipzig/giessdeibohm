@@ -1,27 +1,24 @@
 import { emit } from './event_bus.js';
-import { GATTUNG_DE_MAP, germanGattungen } from './gattung_de_map.js';
+import { GATTUNG_DE_MAP } from './gattung_de_map.js';
+import { autoSelectSingleOption } from './select_util.js';
 
 export const gattungDeSelectionBox = (state) => {
   let htmlCode = '<select id="gattungDeSelection">';
   htmlCode += '<option value="">Alle</option>';
-  for (const name of germanGattungen()) {
-    htmlCode += '<option value="' + name + '">' + name + '</option>';
+  const seen = new Set();
+  for (const latin of state.getTreeSpecieses()) {
+    const de = GATTUNG_DE_MAP[latin];
+    if (de && de !== ' ' && !seen.has(de)) {
+      seen.add(de);
+      htmlCode += '<option value="' + de + '">' + de + '</option>';
+    }
   }
   htmlCode += '</select>';
   return htmlCode;
 };
 
 export const setGattungDeInSelectionBox = (state) => {
-  const sel = document.getElementById('gattungDeSelection');
-  if (sel) {
-    const val = state.getLastSelectedGattungDe();
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === (val || '')) {
-        sel.selectedIndex = i;
-        break;
-      }
-    }
-  }
+  autoSelectSingleOption(document.getElementById('gattungDeSelection'), state.getLastSelectedGattungDe());
 };
 
 export const handleGattungDeChange = (state) => {

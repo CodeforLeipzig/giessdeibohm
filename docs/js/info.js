@@ -185,6 +185,9 @@ export const configureInfo = (state, data) => {
     if (props && props['baumhoehe'] != null) {
       state.setLastSelectedBaumhoeheFrom(String(props['baumhoehe']));
       state.setLastSelectedBaumhoeheTo(String(props['baumhoehe']));
+    } else if (!props) {
+      state.setLastSelectedBaumhoeheFrom('');
+      state.setLastSelectedBaumhoeheTo('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Kronendurchmesser (m):</b> ';
@@ -192,6 +195,9 @@ export const configureInfo = (state, data) => {
     if (props && props['kr_durchm'] != null) {
       state.setLastSelectedKrDurchmFrom(String(props['kr_durchm']));
       state.setLastSelectedKrDurchmTo(String(props['kr_durchm']));
+    } else if (!props) {
+      state.setLastSelectedKrDurchmFrom('');
+      state.setLastSelectedKrDurchmTo('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Stammdurchmesser (cm):</b> ';
@@ -199,6 +205,9 @@ export const configureInfo = (state, data) => {
     if (props && props['st_durchm'] != null) {
       state.setLastSelectedStDurchmFrom(String(props['st_durchm']));
       state.setLastSelectedStDurchmTo(String(props['st_durchm']));
+    } else if (!props) {
+      state.setLastSelectedStDurchmFrom('');
+      state.setLastSelectedStDurchmTo('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Stammumfang (cm):</b> ';
@@ -206,24 +215,33 @@ export const configureInfo = (state, data) => {
     if (props && props['st_umfang'] != null) {
       state.setLastSelectedStUmfangFrom(String(props['st_umfang']));
       state.setLastSelectedStUmfangTo(String(props['st_umfang']));
+    } else if (!props) {
+      state.setLastSelectedStUmfangFrom('');
+      state.setLastSelectedStUmfangTo('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Objekt-ID:</b> ';
     htmlInner += objectid.objectidInputBox(state);
     if (props && props['objectid']) {
       state.setLastSelectedObjectid(props['objectid']);
+    } else if (!props) {
+      state.setLastSelectedObjectid('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Baumnummer:</b> ';
     htmlInner += baumnummer.baumnummerInputBox(state);
     if (props && props['standortnr']) {
       state.setLastSelectedBaumnummer(props['standortnr']);
+    } else if (!props) {
+      state.setLastSelectedBaumnummer('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Patenschaftsnummer:</b> ';
     htmlInner += patenschaftsnummer.patenschaftsnummerInputBox(state);
     if (props && props['patenschaftsnummer']) {
       state.setLastSelectedPatenschaftsnummer(props['patenschaftsnummer']);
+    } else if (!props) {
+      state.setLastSelectedPatenschaftsnummer('');
     }
     htmlInner += '</div>';
     this._div.innerHTML = htmlInner;
