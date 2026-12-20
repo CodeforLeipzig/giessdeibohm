@@ -94,6 +94,7 @@ export const configureInfo = (state, data) => {
   const info = L.control();
   info.onAdd = function () {
     this._div = L.DomUtil.create('div', 'info');
+    L.DomEvent.disableScrollPropagation(this._div);
     this.update();
     return this._div;
   };

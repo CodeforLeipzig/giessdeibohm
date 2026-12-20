@@ -7,7 +7,26 @@
   border-radius: 5px;
   width: 350px;
   max-width: calc(100vw - 60px);
-  max-height: none;
+  max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.35) transparent;
+}
+
+.info::-webkit-scrollbar {
+  width: 8px;
+}
+
+.info::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.info::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
 }
 
 .info h4 {
