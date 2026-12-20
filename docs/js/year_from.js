@@ -2,10 +2,11 @@ import { emit, on } from './event_bus.js';
 
 export const yearFromSelectionBox = (state) => {
   let htmlCode = '<select id="yearFromSelection">';
-  for (const index in state.getYearFroms()) {
-    const yearFrom = state.getYearFroms()[index];
-    if (yearFrom) {
-      htmlCode += '<option id="' + index + '">' + yearFrom + '</option>';
+  for (const yearFrom of state.getYearFroms()) {
+    if (yearFrom && yearFrom !== ' ') {
+      htmlCode += '<option value="' + yearFrom + '">' + yearFrom + '</option>';
+    } else {
+      htmlCode += '<option value="">Alle</option>';
     }
   }
   htmlCode += '</select>';
@@ -13,12 +14,12 @@ export const yearFromSelectionBox = (state) => {
 };
 
 export const setYearFromInSelectionBox = (state) => {
-  const selectionBox = document.getElementById('yearFromSelection');
-  if (selectionBox) {
-    for (let index = 0; index < selectionBox.options.length; index++) {
-      const option = selectionBox.options[index];
-      if (option.attributes['id'].value == state.getLastSelectedYearFrom()) {
-        selectionBox.selectedIndex = index;
+  const sel = document.getElementById('yearFromSelection');
+  if (sel) {
+    const val = state.getLastSelectedYearFrom();
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === String(val || '')) {
+        sel.selectedIndex = i;
         break;
       }
     }
@@ -29,25 +30,26 @@ export const handleYearFromChange = (state) => {
   const yearFromBox = document.getElementById('yearFromSelection');
   const districtBox = document.getElementById('districtSelection');
   if (!yearFromBox || yearFromBox.selectedIndex == -1 || !districtBox || districtBox.selectedIndex == -1) return;
-  const selectedYearFrom = yearFromBox.options[yearFromBox.selectedIndex].attributes['id'].value;
-  const selectedDistrict = districtBox.options[districtBox.selectedIndex].attributes['id'].value;
+  const selectedYearFrom = yearFromBox.options[yearFromBox.selectedIndex].value;
+  const selectedDistrict = districtBox.options[districtBox.selectedIndex].value;
   state.setLastSelectedYearFrom(selectedYearFrom);
-  if (selectedYearFrom != '' && selectedDistrict != '') {
-    emit('yearFromChanged', { value: Number(selectedYearFrom), state });
+  if (selectedDistrict) {
+    emit('yearFromChanged', { value: Number(selectedYearFrom) || 0, state });
     emit('treeFilterChanged', selectedDistrict);
   }
 };
 
 on('yearToChanged', ({ value: yearTo, state }) => {
   const yearFromBox = document.getElementById('yearFromSelection');
-  const selectedYearFrom = yearFromBox && yearFromBox.selectedIndex != -1
-    ? Number(yearFromBox.options[yearFromBox.selectedIndex].attributes['id'].value)
+  if (!yearFromBox) return;
+  const selectedYearFrom = yearFromBox.selectedIndex != -1
+    ? Number(yearFromBox.options[yearFromBox.selectedIndex].value) || 0
     : 0;
   if (selectedYearFrom > yearTo) {
-    const matching = Array.from(yearFromBox.options).find((o) => Number(o.attributes['id'].value) === yearTo);
+    const matching = Array.from(yearFromBox.options).find((o) => Number(o.value) === yearTo);
     if (matching) {
       matching.selected = true;
-      state.setLastSelectedYearFrom(yearTo);
+      state.setLastSelectedYearFrom(String(yearTo));
       state.setYearFromExplicitySet(yearTo);
     }
   }

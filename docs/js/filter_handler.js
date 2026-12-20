@@ -1,7 +1,12 @@
-import { on } from './event_bus.js';
+import { emit, on } from './event_bus.js';
 
 export const initFilterHandler = (state, data) => {
   on('treeFilterChanged', (district) => {
+    state.resetStreets();
+    state.resetTreeTypes();
+    state.resetTreeSpecieses();
+    state.resetYearFroms();
+    state.resetYearTos();
     state.setLastCoordinates(undefined);
     state.setSelectedTree(undefined);
     state.setOldLayer(undefined);
@@ -32,11 +37,37 @@ export const initFilterHandler = (state, data) => {
     state.setTreeSpeciesExplicitySet(false);
     state.setYearFromExplicitySet(false);
     state.setYearToExplicitySet(false);
-    state.setLastSelectedStreet(0);
-    state.setLastSelectedTreeType(0);
-    state.setLastSelectedTreeSpecies(0);
-    state.setLastSelectedYearFrom(0);
-    state.setLastSelectedYearTo(0);
+    state.setLastSelectedStreet('');
+    state.setLastSelectedTreeType('');
+    state.setLastSelectedTreeSpecies('');
+    state.setLastSelectedYearFrom('');
+    state.setLastSelectedYearTo('');
     data.loadData(state, district);
+  });
+
+  on('resetFilters', () => {
+    state.setLastSelectedStreet('');
+    state.setLastSelectedTreeType('');
+    state.setLastSelectedTreeSpecies('');
+    state.setLastSelectedYearFrom('');
+    state.setLastSelectedYearTo('');
+    state.setStreetExplicitySet(false);
+    state.setTreeTypeExplicitySet(false);
+    state.setTreeSpeciesExplicitySet(false);
+    state.setYearFromExplicitySet(false);
+    state.setYearToExplicitySet(false);
+    state.resetStreets();
+    state.resetTreeTypes();
+    state.resetTreeSpecieses();
+    state.resetYearFroms();
+    state.resetYearTos();
+    const districtBox = document.getElementById('districtSelection');
+    const district = districtBox && districtBox.selectedIndex != -1
+      ? districtBox.options[districtBox.selectedIndex].value
+      : state.getLastSelectedDistrict();
+    if (district) {
+      emit('treeFilterChanged', district);
+    }
+    state.getInfo().update();
   });
 };

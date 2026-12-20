@@ -74,10 +74,9 @@ export const resolveDistrictKeyByName = (name) => districts.find((d) => district
 
 export const districtSelectionBox = (state) => {
   let htmlCode = '<select id="districtSelection">';
-  for (const index in districts) {
-    const district = districts[index];
+  for (const district of districts) {
     if (district) {
-      htmlCode += '<option id="' + district + '">' + districtDict[district] + '</option>';
+      htmlCode += '<option value="' + district + '">' + districtDict[district] + '</option>';
     }
   }
   htmlCode += '</select>';
@@ -89,7 +88,7 @@ export const selectedDistrict = () => {
   if (selectionBox && selectionBox.selectedIndex != -1) {
     const option = selectionBox.options[selectionBox.selectedIndex];
     if (option) {
-      return option.attributes['id'].value;
+      return option.value;
     }
   }
   return '';
@@ -98,10 +97,9 @@ export const selectedDistrict = () => {
 export const setDistrictInSelectionBox = (state) => {
   const selectionBox = document.getElementById('districtSelection');
   if (selectionBox) {
-    for (let index = 0; index < selectionBox.options.length; index++) {
-      const option = selectionBox.options[index];
-      if (option.attributes['id'].value == state.getLastSelectedDistrict()) {
-        selectionBox.selectedIndex = index;
+    for (let i = 0; i < selectionBox.options.length; i++) {
+      if (selectionBox.options[i].value == state.getLastSelectedDistrict()) {
+        selectionBox.selectedIndex = i;
         break;
       }
     }
@@ -111,7 +109,7 @@ export const setDistrictInSelectionBox = (state) => {
 export const handleDistrictChange = (state) => {
   const selectionBox = document.getElementById('districtSelection');
   if (!selectionBox || selectionBox.selectedIndex == -1) return;
-  const selectedDistrict = selectionBox.options[selectionBox.selectedIndex].attributes['id'].value;
+  const selectedDistrict = selectionBox.options[selectionBox.selectedIndex].value;
   state.setLastSelectedDistrict(selectedDistrict);
   if (selectedDistrict != '') {
     emit('districtChanged', selectedDistrict);

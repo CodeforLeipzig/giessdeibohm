@@ -12,38 +12,39 @@ export const create = () => {
 
 export const createCircleMarker = (state) => (feature, latlng) => {
   const selectedTree = state.getSelectedTree();
-  const selectedStreet = state.getLastSelectedStreet();
   const street = feature.properties['strasse'];
-  state.addStreet(street);
-  const selectedTreeType = state.getLastSelectedTreeType();
   const treeType = feature.properties['baumart_de'];
-  state.addTreeType(treeType);
-  const selectedTreeSpecies = state.getLastSelectedTreeSpecies();
   const treeSpecies = feature.properties['gattung'];
-  state.addTreeSpecies(treeSpecies);
+  const pflanzjahr = feature.properties['pflanzjahr'];
+  const selectedStreet = state.getLastSelectedStreet();
+  const selectedTreeType = state.getLastSelectedTreeType();
+  const selectedTreeSpecies = state.getLastSelectedTreeSpecies();
   const selectedYearFrom = state.getLastSelectedYearFrom();
-  const yearFrom = feature.properties['pflanzjahr'];
-  state.addYearFrom(yearFrom);
   const selectedYearTo = state.getLastSelectedYearTo();
-  const yearTo = feature.properties['pflanzjahr'];
-  state.addYearTo(yearTo);
-  const options = {
-    radius: 8,
-    fillColor: selectedTree && selectedTree === feature.properties['standortnr'] ? '#FEFF01' : 'lightgreen',
-    color: 'black',
-    weight: 1,
-    opacity: 1,
-    fillOpacity: 0.8
-  };
-  const matchesStreet = !selectedStreet || selectedStreet == 0 || state.getStreets()[selectedStreet] == street;
-  const matchesTreeType = !selectedTreeType || selectedTreeType == 0 || state.getTreeTypes()[selectedTreeType] == treeType;
-  const matchesTreeSpecies = !selectedTreeSpecies || selectedTreeSpecies == 0 || state.getTreeSpecieses()[selectedTreeSpecies] == treeSpecies;
-  const matchesYearFrom = !selectedYearFrom || selectedYearFrom == 0 || parseInt(state.getYearFroms()[selectedYearFrom]) <= parseInt(yearFrom);
-  const matchesYearTo = !selectedYearTo || selectedYearTo == 0 || parseInt(state.getYearTos()[selectedYearTo]) >= parseInt(yearTo);
-  const showMarker = matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesYearTo;
-  if (showMarker) {
+  const matchesStreet = !selectedStreet || selectedStreet === street;
+  const matchesTreeType = !selectedTreeType || selectedTreeType === treeType;
+  const matchesTreeSpecies = !selectedTreeSpecies || selectedTreeSpecies === treeSpecies;
+  const matchesYearFrom = !selectedYearFrom || Number(selectedYearFrom) <= Number(pflanzjahr);
+  const matchesYearTo = !selectedYearTo || Number(selectedYearTo) >= Number(pflanzjahr);
+  const allMatch = matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesYearTo;
+
+  // Collect filter options only from features matching all OTHER filters (dependent dropdowns)
+  if (matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesYearTo) state.addStreet(street);
+  if (matchesStreet && matchesTreeSpecies && matchesYearFrom && matchesYearTo) state.addTreeType(treeType);
+  if (matchesStreet && matchesTreeType && matchesYearFrom && matchesYearTo) state.addTreeSpecies(treeSpecies);
+  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearTo) state.addYearFrom(pflanzjahr);
+  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearFrom) state.addYearTo(pflanzjahr);
+
+  if (allMatch) {
     state.setMatchCount(state.getMatchCount() + 1);
-    return L.circleMarker(latlng, options);
+    return L.circleMarker(latlng, {
+      radius: 8,
+      fillColor: selectedTree && selectedTree === feature.properties['standortnr'] ? '#FEFF01' : 'lightgreen',
+      color: 'black',
+      weight: 1,
+      opacity: 1,
+      fillOpacity: 0.8
+    });
   }
 };
 

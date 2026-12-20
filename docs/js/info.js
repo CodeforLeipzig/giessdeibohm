@@ -6,6 +6,7 @@ import * as treeSpecies from './tree_species.js';
 import * as yearFrom from './year_from.js';
 import * as yearTo from './year_to.js';
 import * as location from './location.js';
+import { emit } from './event_bus.js';
 
 const handlers = {
   districtSelection: (state) => {
@@ -15,27 +16,27 @@ const handlers = {
   streetSelection: (state) => {
     state.setStreetExplicitySet(true);
     street.handleStreetChange(state);
-    state.setStreetExplicitySet(state.getLastSelectedStreet() != 0);
+    state.setStreetExplicitySet(!!state.getLastSelectedStreet());
   },
   treeTypeSelection: (state) => {
     state.setTreeTypeExplicitySet(true);
     treeType.handleTreeTypeChange(state);
-    state.setTreeTypeExplicitySet(state.getLastSelectedTreeType() != 0);
+    state.setTreeTypeExplicitySet(!!state.getLastSelectedTreeType());
   },
   treeSpeciesSelection: (state) => {
     state.setTreeSpeciesExplicitySet(true);
     treeSpecies.handleTreeSpeciesChange(state);
-    state.setTreeSpeciesExplicitySet(state.getLastSelectedTreeSpecies() != 0);
+    state.setTreeSpeciesExplicitySet(!!state.getLastSelectedTreeSpecies());
   },
   yearFromSelection: (state) => {
     state.setYearFromExplicitySet(true);
     yearFrom.handleYearFromChange(state);
-    state.setYearFromExplicitySet(state.getLastSelectedYearFrom());
+    state.setYearFromExplicitySet(!!state.getLastSelectedYearFrom());
   },
   yearToSelection: (state) => {
     state.setYearToExplicitySet(true);
     yearTo.handleYearToChange(state);
-    state.setYearToExplicitySet(state.getLastSelectedYearTo());
+    state.setYearToExplicitySet(!!state.getLastSelectedYearTo());
   },
 };
 
@@ -49,6 +50,7 @@ export const configureInfo = (state, data) => {
   info.update = function (id, props) {
     let htmlInner = '<div>';
     htmlInner += '<input id="shareLocation" type="button" value="Teile Standort" />';
+    htmlInner += ' <input id="resetFilters" type="button" value="Filter zur\u00fccksetzen" />';
     htmlInner += '<br /><br />';
     if (!props) {
       htmlInner += '<h4>Hovere &uuml;ber einen Baum</h4>';
@@ -70,25 +72,25 @@ export const configureInfo = (state, data) => {
     htmlInner += '<b>Straßenname:</b> ';
     htmlInner += street.streetSelectionBox(state);
     if (props) {
-      state.setLastSelectedStreet(state.getStreets().indexOf(props['strasse']));
+      state.setLastSelectedStreet(props['strasse']);
     } else if (!state.getStreetExplicitySet()) {
-      state.setLastSelectedStreet(0);
+      state.setLastSelectedStreet('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Gattung:</b> ';
     htmlInner += treeSpecies.treeSpeciesSelectionBox(state);
     if (props) {
-      state.setLastSelectedTreeSpecies(state.getTreeSpecieses().indexOf(props['gattung']));
+      state.setLastSelectedTreeSpecies(props['gattung']);
     } else if (!state.getTreeSpeciesExplicitySet()) {
-      state.setLastSelectedTreeSpecies(0);
+      state.setLastSelectedTreeSpecies('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Baumart:</b> ';
     htmlInner += treeType.treeTypeSelectionBox(state);
     if (props) {
-      state.setLastSelectedTreeType(state.getTreeTypes().indexOf(props['baumart_de']));
+      state.setLastSelectedTreeType(props['baumart_de']);
     } else if (!state.getTreeTypeExplicitySet()) {
-      state.setLastSelectedTreeType(0);
+      state.setLastSelectedTreeType('');
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Baumart (wissenschaftlich):</b> ';
@@ -99,16 +101,16 @@ export const configureInfo = (state, data) => {
     htmlInner += '<b>Pflanzjahr:</b> zwischen ';
     htmlInner += yearFrom.yearFromSelectionBox(state);
     if (props) {
-      state.setLastSelectedYearFrom(state.getYearFroms().indexOf(props['pflanzjahr']));
+      state.setLastSelectedYearFrom(String(props['pflanzjahr']));
     } else {
-      state.setLastSelectedYearFrom(state.getYearFromExplicitySet());
+      state.setLastSelectedYearFrom(state.getYearFromExplicitySet() ? state.getLastSelectedYearFrom() : '');
     }
     htmlInner += ' und ';
     htmlInner += yearTo.yearToSelectionBox(state);
     if (props) {
-      state.setLastSelectedYearTo(state.getYearTos().indexOf(props['pflanzjahr']));
+      state.setLastSelectedYearTo(String(props['pflanzjahr']));
     } else {
-      state.setLastSelectedYearTo(state.getYearToExplicitySet());
+      state.setLastSelectedYearTo(state.getYearToExplicitySet() ? state.getLastSelectedYearTo() : '');
     }
     htmlInner += '</div>';
     this._div.innerHTML = htmlInner;
@@ -138,6 +140,13 @@ export const configureInfo = (state, data) => {
             });
           });
         }
+      });
+    }
+
+    const resetBtn = document.getElementById('resetFilters');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        emit('resetFilters');
       });
     }
   };
