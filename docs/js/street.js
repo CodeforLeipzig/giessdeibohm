@@ -2,7 +2,8 @@ import { emit } from './event_bus.js';
 import { autoSelectSingleOption } from './select_util.js';
 
 export const streetSelectionBox = (state) => {
-  let htmlCode = '<select id="streetSelection">';
+  let htmlCode = '<input id="streetSearch" type="text" placeholder="Stra\u00dfe suchen\u2026" style="width:100%; margin-bottom:2px">';
+  htmlCode += '<select id="streetSelection">';
   for (const street of state.getStreets()) {
     if (street && street !== ' ') {
       htmlCode += '<option value="' + street + '">' + street + '</option>';
@@ -15,7 +16,22 @@ export const streetSelectionBox = (state) => {
 };
 
 export const setStreetInSelectionBox = (state) => {
+  const search = document.getElementById('streetSearch');
+  if (search) search.value = '';
+  applyStreetFilter();
   autoSelectSingleOption(document.getElementById('streetSelection'), state.getLastSelectedStreet());
+};
+
+export const applyStreetFilter = () => {
+  const search = document.getElementById('streetSearch');
+  const sel = document.getElementById('streetSelection');
+  if (!sel) return;
+  const term = search ? search.value.toLowerCase() : '';
+  for (let i = 0; i < sel.options.length; i++) {
+    const opt = sel.options[i];
+    if (opt.value === '') continue;
+    opt.hidden = term !== '' && !opt.value.toLowerCase().includes(term);
+  }
 };
 
 export const handleStreetChange = (state) => {

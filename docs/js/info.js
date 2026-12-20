@@ -23,6 +23,7 @@ const handlers = {
     district.handleDistrictChange(state);
     state.getInfo().update();
   },
+  streetSearch: () => street.applyStreetFilter(),
   streetSelection: (state) => {
     state.setStreetExplicitySet(true);
     street.handleStreetChange(state);
@@ -267,7 +268,8 @@ export const configureInfo = (state, data) => {
     for (const [id, handler] of Object.entries(handlers)) {
       const el = document.getElementById(id);
       if (el) {
-        el.addEventListener('change', () => handler(state));
+        const eventType = id === 'streetSearch' ? 'input' : 'change';
+        el.addEventListener(eventType, () => handler(state));
       }
     }
 
