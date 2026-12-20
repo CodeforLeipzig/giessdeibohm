@@ -23,20 +23,15 @@ export const showTreeLayer = (state, data) => {
 
 function registerLayerMouseOver(state, icon, info, geoJsonLayer) {
   geoJsonLayer.on('mouseover', (e) => {
-    if (!state.getLastCoordinates()) {
-      state.setSelectedTree(e.layer.feature.properties['standortnr']);
-      icon.changeIcon(state, e);
-      info.highlightFeature(state, e);
-    }
+    icon.changeIcon(state, e);
+    info.highlightFeature(state, e);
   });
 }
 
 function registerLayerMouseOut(state, icon, info, geoJsonLayer) {
   geoJsonLayer.on('mouseout', (e) => {
-    if (!state.getLastCoordinates()) {
-      info.resetHighlight(state, e);
-      icon.resetIcon(state);
-    }
+    icon.resetIcon(state, e);
+    info.resetHighlight(state, e);
   });
 }
 
@@ -44,19 +39,23 @@ function registerLayerMouseClick(state, icon, info) {
   return (e) => {
     const coordinates = e.layer.feature.geometry.coordinates;
     const layer = e.layer;
-    if (state.getLastCoordinates() != coordinates) {
-      if (state.getLastCoordinates()) {
-        icon.resetIcon(state);
-        icon.changeIcon(state, e);
+    if (state.getLastCoordinates() !== coordinates) {
+      const oldLayer = state.getOldLayer();
+      if (oldLayer) {
+        oldLayer.setStyle({ fillColor: 'lightgreen' });
       }
+      layer.setStyle({ fillColor: 'red' });
+      state.setSelectedTree(layer.feature.properties['standortnr']);
       info.highlightFeature(state, e);
       state.setLastCoordinates(coordinates);
+      state.setOldLayer(layer);
     } else {
-      icon.resetIcon(state);
+      layer.setStyle({ fillColor: 'lightgreen' });
       state.setLastCoordinates(undefined);
       state.setSelectedTree(undefined);
+      state.setOldLayer(undefined);
+      info.resetHighlight(state, e);
     }
-    state.setOldLayer(layer);
   };
 }
 
@@ -74,17 +73,13 @@ function showTreeForId(geoJsonLayer, state, icon, info, districts) {
   const position = [coordinates[1], coordinates[0]];
   state.getTreeMap().setView(position, 21);
   const layer = e.layer;
-  if (state.getLastCoordinates() != coordinates) {
-    if (state.getLastCoordinates()) {
-      icon.resetIcon(state);
-      icon.changeIcon(state, e);
-    }
+  if (state.getLastCoordinates() !== coordinates) {
     const districtKey = districts.resolveDistrictKeyByName(e.layer.feature.properties['ortsteil']);
     state.setLastSelectedDistrict(districtKey);
     state.setSelectedTree(e.layer.feature.properties['standortnr']);
-    icon.changeIcon(state, e);
+    layer.setStyle({ fillColor: 'red' });
     info.highlightFeature(state, e);
     state.setLastCoordinates(coordinates);
+    state.setOldLayer(layer);
   }
-  state.setOldLayer(layer);
 }

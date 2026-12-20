@@ -25,6 +25,7 @@ export const state = () => {
   let yearFroms = [' '];
   let yearTos = [' '];
   let lastHoveredCoords;
+  let hoveredLayer;
   let info;
   let matchCount = 0;
   const treeLocs = new Map();
@@ -48,6 +49,7 @@ export const state = () => {
     getLastDistrictLayer: () => lastDistrictLayer,
     getSelectedTree: () => selectedTree,
     getLastHoveredCoords: () => lastHoveredCoords,
+    getHoveredLayer: () => hoveredLayer,
     getInfo: () => info,
     getStreets: () => streets.sort(),
     getTreeTypes: () => treeTypes.sort(),
@@ -83,6 +85,7 @@ export const state = () => {
     setLastDistrictLayer: (v) => { lastDistrictLayer = v; },
     setSelectedTree: (v) => { selectedTree = v; },
     setLastHoveredCoords: (v) => { lastHoveredCoords = v; },
+    setHoveredLayer: (v) => { hoveredLayer = v; },
     setInfo: (v) => { info = v; },
     addStreet: (street) => { if (streets.indexOf(street) < 0) streets.push(street); },
     resetStreets: () => { streets = [' ']; },
