@@ -9,17 +9,6 @@ export const initFilterHandler = (state, data) => {
     state.resetYearTos();
     state.resetGebiete();
     state.resetPatenbaumStatuses();
-    state.setLastSelectedBaumhoeheFrom('');
-    state.setLastSelectedBaumhoeheTo('');
-    state.setLastSelectedKrDurchmFrom('');
-    state.setLastSelectedKrDurchmTo('');
-    state.setLastSelectedStDurchmFrom('');
-    state.setLastSelectedStDurchmTo('');
-    state.setLastSelectedStUmfangFrom('');
-    state.setLastSelectedStUmfangTo('');
-    state.setLastSelectedObjectid('');
-    state.setLastSelectedBaumnummer('');
-    state.setLastSelectedPatenschaftsnummer('');
     state.setLastCoordinates(undefined);
     state.setSelectedTree(undefined);
     state.setOldLayer(undefined);
@@ -54,6 +43,7 @@ export const initFilterHandler = (state, data) => {
     state.setYearToExplicitySet(false);
     state.setGebietExplicitySet(false);
     state.setPatenbaumStatusExplicitySet(false);
+    state.setGattungDeExplicitySet(false);
     state.setLastSelectedStreet('');
     state.setLastSelectedTreeType('');
     state.setLastSelectedTreeSpecies('');
@@ -72,6 +62,7 @@ export const initFilterHandler = (state, data) => {
     state.setLastSelectedObjectid('');
     state.setLastSelectedBaumnummer('');
     state.setLastSelectedPatenschaftsnummer('');
+    state.setLastSelectedGattungDe('');
     data.loadData(state, district);
   });
 
@@ -94,6 +85,7 @@ export const initFilterHandler = (state, data) => {
     state.setLastSelectedObjectid('');
     state.setLastSelectedBaumnummer('');
     state.setLastSelectedPatenschaftsnummer('');
+    state.setLastSelectedGattungDe('');
     state.setStreetExplicitySet(false);
     state.setTreeTypeExplicitySet(false);
     state.setTreeSpeciesExplicitySet(false);
@@ -101,6 +93,7 @@ export const initFilterHandler = (state, data) => {
     state.setYearToExplicitySet(false);
     state.setGebietExplicitySet(false);
     state.setPatenbaumStatusExplicitySet(false);
+    state.setGattungDeExplicitySet(false);
     state.resetStreets();
     state.resetTreeTypes();
     state.resetTreeSpecieses();

@@ -28,6 +28,8 @@ export const state = () => {
   let lastSelectedObjectid = '';
   let lastSelectedBaumnummer = '';
   let lastSelectedPatenschaftsnummer = '';
+  let lastSelectedGattungDe = '';
+  let gattungDeExplicitySet = false;
   let oldLayer;
   let lastCoordinates;
   let lastTreeLayer;
@@ -72,6 +74,8 @@ export const state = () => {
     getLastSelectedObjectid: () => lastSelectedObjectid,
     getLastSelectedBaumnummer: () => lastSelectedBaumnummer,
     getLastSelectedPatenschaftsnummer: () => lastSelectedPatenschaftsnummer,
+    getLastSelectedGattungDe: () => lastSelectedGattungDe,
+    getGattungDeExplicitySet: () => gattungDeExplicitySet,
     getOldLayer: () => oldLayer,
     getLastCoordinates: () => lastCoordinates,
     getLastTreeLayer: () => lastTreeLayer,
@@ -125,6 +129,8 @@ export const state = () => {
     setLastSelectedObjectid: (v) => { lastSelectedObjectid = v; },
     setLastSelectedBaumnummer: (v) => { lastSelectedBaumnummer = v; },
     setLastSelectedPatenschaftsnummer: (v) => { lastSelectedPatenschaftsnummer = v; },
+    setLastSelectedGattungDe: (v) => { lastSelectedGattungDe = v; },
+    setGattungDeExplicitySet: (v) => { gattungDeExplicitySet = v; },
     setOldLayer: (v) => { oldLayer = v; },
     setLastCoordinates: (v) => { lastCoordinates = v; },
     setLastTreeLayer: (v) => { lastTreeLayer = v; },

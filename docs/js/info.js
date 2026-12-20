@@ -14,6 +14,7 @@ import * as stUmfang from './st_umfang.js';
 import * as objectid from './objectid.js';
 import * as baumnummer from './baumnummer.js';
 import * as patenschaftsnummer from './patenschaftsnummer.js';
+import * as gattungDe from './gattung_de.js';
 import * as location from './location.js';
 import { emit } from './event_bus.js';
 
@@ -36,6 +37,11 @@ const handlers = {
     state.setTreeSpeciesExplicitySet(true);
     treeSpecies.handleTreeSpeciesChange(state);
     state.setTreeSpeciesExplicitySet(!!state.getLastSelectedTreeSpecies());
+    const latin = state.getLastSelectedTreeSpecies();
+    const de = gattungDe.GATTUNG_DE_MAP[latin] || '';
+    state.setLastSelectedGattungDe(de);
+    state.setGattungDeExplicitySet(!!de);
+    gattungDe.setGattungDeInSelectionBox(state);
   },
   yearFromSelection: (state) => {
     state.setYearFromExplicitySet(true);
@@ -56,6 +62,16 @@ const handlers = {
     state.setPatenbaumStatusExplicitySet(true);
     patenbaumStatus.handlePatenbaumStatusChange(state);
     state.setPatenbaumStatusExplicitySet(!!state.getLastSelectedPatenbaumStatus());
+  },
+  gattungDeSelection: (state) => {
+    state.setGattungDeExplicitySet(true);
+    gattungDe.handleGattungDeChange(state);
+    state.setGattungDeExplicitySet(!!state.getLastSelectedGattungDe());
+    const de = state.getLastSelectedGattungDe();
+    const latin = Object.keys(gattungDe.GATTUNG_DE_MAP).find(k => gattungDe.GATTUNG_DE_MAP[k] === de) || '';
+    state.setLastSelectedTreeSpecies(latin);
+    state.setTreeSpeciesExplicitySet(!!latin);
+    treeSpecies.setTreeSpeciesInSelectionBox(state);
   },
 };
 
@@ -104,6 +120,15 @@ export const configureInfo = (state, data) => {
     }
     htmlInner += '<br /><br />';
     htmlInner += '<b>Gattung:</b> ';
+    htmlInner += gattungDe.gattungDeSelectionBox(state);
+    if (props) {
+      const de = gattungDe.GATTUNG_DE_MAP[props['gattung']] || '';
+      state.setLastSelectedGattungDe(de);
+    } else if (!state.getGattungDeExplicitySet()) {
+      state.setLastSelectedGattungDe('');
+    }
+    htmlInner += '<br /><br />';
+    htmlInner += '<b>Gattung (wissenschaftlich):</b> ';
     htmlInner += treeSpecies.treeSpeciesSelectionBox(state);
     if (props) {
       state.setLastSelectedTreeSpecies(props['gattung']);
@@ -206,6 +231,7 @@ export const configureInfo = (state, data) => {
     street.setStreetInSelectionBox(state);
     treeType.setTreeTypeInSelectionBox(state);
     treeSpecies.setTreeSpeciesInSelectionBox(state);
+    gattungDe.setGattungDeInSelectionBox(state);
     yearFrom.setYearFromInSelectionBox(state);
     yearTo.setYearToInSelectionBox(state);
     gebiet.setGebietInSelectionBox(state);

@@ -113,7 +113,7 @@ export const handleDistrictChange = (state) => {
   state.setLastSelectedDistrict(selectedDistrict);
   if (selectedDistrict != '') {
     emit('districtChanged', selectedDistrict);
-    for (const id of ['streetSelection', 'treeTypeSelection', 'treeSpeciesSelection', 'yearFromSelection', 'yearToSelection', 'gebietSelection', 'patenbaumStatusSelection']) {
+    for (const id of ['streetSelection', 'treeTypeSelection', 'treeSpeciesSelection', 'yearFromSelection', 'yearToSelection', 'gebietSelection', 'patenbaumStatusSelection', 'gattungDeSelection']) {
       const sel = document.getElementById(id);
       if (sel) sel.selectedIndex = 0;
     }

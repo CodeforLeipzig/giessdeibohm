@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { GATTUNG_DE_MAP } from './gattung_de_map.js';
 
 export const create = () => {
   const treeMap = L.map('TreeMap');
@@ -43,6 +44,7 @@ export const createCircleMarker = (state) => (feature, latlng) => {
   const selObjectid = state.getLastSelectedObjectid();
   const selBaumnummer = state.getLastSelectedBaumnummer();
   const selPatenschaftsnummer = state.getLastSelectedPatenschaftsnummer();
+  const selGattungDe = state.getLastSelectedGattungDe();
   const matchesStreet = !selectedStreet || selectedStreet === street;
   const matchesTreeType = !selectedTreeType || selectedTreeType === treeType;
   const matchesTreeSpecies = !selectedTreeSpecies || selectedTreeSpecies === treeSpecies;
@@ -57,17 +59,18 @@ export const createCircleMarker = (state) => (feature, latlng) => {
   const matchesObjectid = !selObjectid || objectid === selObjectid;
   const matchesBaumnummer = !selBaumnummer || baumnummer === selBaumnummer;
   const matchesPatenschaftsnummer = !selPatenschaftsnummer || patenschaftsnummer === selPatenschaftsnummer;
-  const allMatch = matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && matchesBaumhoehe && matchesKrDurchm && matchesStDurchm && matchesStUmfang && matchesObjectid && matchesBaumnummer && matchesPatenschaftsnummer;
+  const matchesGattungDe = !selGattungDe || GATTUNG_DE_MAP[treeSpecies] === selGattungDe;
+  const allMatch = matchesStreet && matchesTreeType && matchesTreeSpecies && matchesGattungDe && matchesYearFrom && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && matchesBaumhoehe && matchesKrDurchm && matchesStDurchm && matchesStUmfang && matchesObjectid && matchesBaumnummer && matchesPatenschaftsnummer;
 
   // Collect filter options only from features matching all OTHER filters (dependent dropdowns)
-  const base = matchesBaumhoehe && matchesKrDurchm && matchesStDurchm && matchesStUmfang && matchesObjectid && matchesBaumnummer && matchesPatenschaftsnummer;
+  const base = matchesBaumhoehe && matchesKrDurchm && matchesStDurchm && matchesStUmfang && matchesObjectid && matchesBaumnummer && matchesPatenschaftsnummer && matchesGattungDe;
   if (matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && base) state.addStreet(street);
-  if (matchesStreet && matchesTreeSpecies && matchesYearFrom && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && base) state.addTreeType(treeType);
-  if (matchesStreet && matchesTreeType && matchesYearFrom && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && base) state.addTreeSpecies(treeSpecies);
-  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && base) state.addYearFrom(pflanzjahr);
-  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesGebiet && matchesPatenbaumStatus && base) state.addYearTo(pflanzjahr);
-  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesYearTo && matchesPatenbaumStatus && base) state.addGebiet(gebiet);
-  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesYearFrom && matchesYearTo && matchesGebiet && base) state.addPatenbaumStatus(patenbaumStatus);
+  if (matchesStreet && matchesTreeSpecies && matchesGattungDe && matchesYearFrom && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && base) state.addTreeType(treeType);
+  if (matchesStreet && matchesTreeType && matchesGattungDe && matchesYearFrom && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && base) state.addTreeSpecies(treeSpecies);
+  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesGattungDe && matchesYearTo && matchesGebiet && matchesPatenbaumStatus && base) state.addYearFrom(pflanzjahr);
+  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesGattungDe && matchesYearFrom && matchesGebiet && matchesPatenbaumStatus && base) state.addYearTo(pflanzjahr);
+  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesGattungDe && matchesYearFrom && matchesYearTo && matchesPatenbaumStatus && base) state.addGebiet(gebiet);
+  if (matchesStreet && matchesTreeType && matchesTreeSpecies && matchesGattungDe && matchesYearFrom && matchesYearTo && matchesGebiet && base) state.addPatenbaumStatus(patenbaumStatus);
 
   if (allMatch) {
     state.setMatchCount(state.getMatchCount() + 1);
